@@ -1,6 +1,7 @@
 import io
 
-from etl.dimensions.airports import read_csv, to_records, transform
+from etl.db import to_records
+from etl.dimensions.airports import read_csv, transform
 
 AIRPORTS_CSV = """\
 id,ident,type,name,latitude_deg,longitude_deg,iso_country,municipality,scheduled_service,icao_code,gps_code,iata_code

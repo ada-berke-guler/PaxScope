@@ -1,0 +1,11 @@
+# Which part of the open data PaxScope uses.
+eurostat:
+  # Reporting countries: one Eurostat dataset each (avia_par_de, avia_par_nl, avia_par_be).
+  countries: [de, nl, be]
+  # Partner airports (ICAO). Routes from the reporting countries to these airports are loaded.
+  partner_airports: [LTAI] # Antalya
+  # Fixed period so every run loads the same data (reproducible).
+  # Eurostat route data ends in 2024-12 (checked December 2026).
+  period:
+    from: "2022-01"
+    to: "2024-12"

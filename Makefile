@@ -1,7 +1,7 @@
 # Run from the repo root with the virtual environment activated.
 # On Windows, install make once with:  winget install ezwinports.make
 
-.PHONY: help install up down db-shell migrate downgrade db-reset load-dims test
+.PHONY: help install up down db-shell migrate downgrade db-reset load-dims load-eurostat test
 
 help:
 	@echo "make install    install Python dependencies (incl. dev)"
@@ -12,6 +12,7 @@ help:
 	@echo "make db-shell   open psql inside the container"
 	@echo "make db-reset   delete the database volume and migrate from scratch"
 	@echo "make load-dims  load dimension tables (airports, dates, aircraft, carriers, sources)"
+	@echo "make load-eurostat  load Eurostat monthly route data (period in config/scope.yaml)"
 	@echo "make test       run Python tests"
 
 install:
@@ -39,6 +40,9 @@ db-reset:
 
 load-dims:
 	python -m etl load-dims
+
+load-eurostat:
+	python -m etl load-eurostat
 
 test:
 	python -m pytest

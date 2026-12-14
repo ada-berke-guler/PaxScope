@@ -24,6 +24,8 @@
 
 Every synthetic row is flagged with `is_synthetic = true`.
 
+**Scope:** routes from Germany, the Netherlands and Belgium to Antalya (AYT), both directions, January 2022 to December 2024 (the latest month Eurostat publishes for these routes). See [docs/data_coverage.md](docs/data_coverage.md) for the loaded routes and quality check results.
+
 ## Tech stack
 
 Python 3.12 · pandas · SQLAlchemy · PostgreSQL 16 · Alembic · FastAPI · React 18 · TypeScript · Vite · TanStack Query / Table · Mantine · Power BI · Docker · GitHub Actions
@@ -45,7 +47,7 @@ docs/     data dictionary, architecture
 Requirements: Docker Desktop, Python 3.12+, GNU Make (Windows: `winget install ezwinports.make`).
 
 ```bash
-cp .env.example .env            # then change the password
+cp .env.example .env            # then change the password (and POSTGRES_PORT if 5432 is taken)
 python -m venv .venv
 source .venv/bin/activate       # Windows: .venv\Scripts\Activate.ps1
 make install                    # Python dependencies
@@ -53,6 +55,7 @@ make install                    # Python dependencies
 make up                         # start PostgreSQL
 make migrate                    # create tables
 make load-dims                  # airports, dates, aircraft, airlines, sources
+make load-eurostat              # real monthly route data -> fact_route_month
 make test                       # run tests
 ```
 
@@ -70,7 +73,8 @@ The MIT license covers the code in this repository only, not the data.
 
 - [x] Project structure
 - [x] Database and dimension tables
-- [ ] ETL: Eurostat, DHMİ, OurAirports
+- [x] ETL: OurAirports, Eurostat
+- [ ] ETL: DHMİ
 - [ ] Synthetic flight generator with calibration test
 - [ ] REST API
 - [ ] React frontend

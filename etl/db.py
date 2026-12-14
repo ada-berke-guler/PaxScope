@@ -1,9 +1,10 @@
-"""Database helpers: engine and idempotent upsert."""
+"""Database helpers: engine, idempotent upsert, DataFrame conversion."""
 
 from collections.abc import Iterable, Sequence
 from functools import lru_cache
 from typing import Any
 
+import pandas as pd
 from sqlalchemy import Connection, Engine, MetaData, Table, create_engine
 from sqlalchemy.dialects.postgresql import insert
 
@@ -20,6 +21,11 @@ def get_engine() -> Engine:
 def reflect_table(conn: Connection, name: str) -> Table:
     """Read the table definition from the database (Alembic owns the schema)."""
     return Table(name, MetaData(), autoload_with=conn)
+
+
+def to_records(df: pd.DataFrame) -> list[dict[str, Any]]:
+    """DataFrame -> list of dicts, with NaN / NA turned into None (SQL NULL)."""
+    return df.astype(object).where(df.notna(), None).to_dict("records")
 
 
 def upsert(

@@ -8,13 +8,12 @@ Load: upsert on iata_code.
 import logging
 from datetime import date
 from pathlib import Path
-from typing import Any
 
 import pandas as pd
 import requests
 from sqlalchemy import Connection
 
-from etl.db import upsert
+from etl.db import to_records, upsert
 from etl.settings import RAW_DIR
 
 log = logging.getLogger(__name__)
@@ -81,11 +80,6 @@ def transform(airports: pd.DataFrame, countries: pd.DataFrame) -> pd.DataFrame:
         }
     )
     return out.reset_index(drop=True)
-
-
-def to_records(df: pd.DataFrame) -> list[dict[str, Any]]:
-    """DataFrame -> list of dicts, with NaN turned into None (SQL NULL)."""
-    return df.astype(object).where(df.notna(), None).to_dict("records")
 
 
 def load(conn: Connection, refresh: bool = False) -> int:
