@@ -159,7 +159,14 @@ def run(conn: Connection, seed: int | None = None) -> GenerateResult:
     # Synthetic data is fully derived, so it is replaced as a whole (same transaction:
     # if anything below fails, the old flights are still there).
     conn.execute(text("DELETE FROM fact_flight WHERE is_synthetic"))
+    # Restart the id counter so the same seed also gives the same flight ids
+    # (links like /flights/123 keep working after a reload).
+    if not conn.execute(text("SELECT EXISTS (SELECT 1 FROM fact_flight)")).scalar():
+        conn.execute(text("ALTER TABLE fact_flight ALTER COLUMN flight_id RESTART WITH 1"))
     copy_with_deferred_fk_check(conn, flights)
+
+    # Fresh statistics for the query planner after replacing the whole table.
+    conn.execute(text("ANALYZE fact_flight"))
 
     # Same check again, now in SQL on what is really stored.
     bad_db = check_calibration(conn)

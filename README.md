@@ -64,6 +64,7 @@ make install                    # Python dependencies
 
 make up                         # start PostgreSQL
 make load-all                   # create tables, load all data, generate flights (~1 min)
+make api                        # API on http://localhost:8000, docs at /docs
 make test                       # run tests
 
 # or step by step: make migrate, load-dims, load-eurostat, generate, check-calibration
@@ -86,7 +87,8 @@ The MIT license covers the code in this repository only, not the data.
 - [x] ETL: OurAirports, Eurostat
 - [x] Synthetic flight generator with calibration test
 - [ ] ETL: DHMİ (moved to v1.1)
-- [ ] REST API
+- [x] REST API: health, meta, airport search, flight list and detail
+- [ ] REST API: filters, ±N day window, sorting, summary, similar flights
 - [ ] React frontend
 - [ ] Deployment and live demo
 - [ ] Power BI report

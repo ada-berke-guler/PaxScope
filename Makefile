@@ -1,7 +1,7 @@
 # Run from the repo root with the virtual environment activated.
 # On Windows, install make once with:  winget install ezwinports.make
 
-.PHONY: help install up down db-shell migrate downgrade db-reset load-dims load-eurostat generate check-calibration load-all test
+.PHONY: help install up down db-shell migrate downgrade db-reset load-dims load-eurostat generate check-calibration load-all api test
 
 help:
 	@echo "make install    install Python dependencies (incl. dev)"
@@ -16,6 +16,7 @@ help:
 	@echo "make generate   generate synthetic flights (fact_flight)"
 	@echo "make check-calibration  verify flights add up to Eurostat totals"
 	@echo "make load-all   migrate + everything above, in order"
+	@echo "make api        run the API on http://localhost:8000 (docs at /docs)"
 	@echo "make test       run Python tests"
 
 install:
@@ -55,6 +56,9 @@ check-calibration:
 
 load-all: migrate
 	python -m etl load-all
+
+api:
+	uvicorn api.main:app --reload --port 8000
 
 test:
 	python -m pytest
