@@ -1,0 +1,49 @@
+# --- Secrets (G1) ---
+.env
+.env.*
+!.env.example
+
+# --- Raw data, downloaded by scripts (G2, G4) ---
+data/raw/
+data/staging/
+*.xlsx
+*.xls
+
+# --- Local planning docs (not part of the public repo) ---
+PRD_*.md
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# --- Node / web ---
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# --- Power BI temp files ---
+bi/*.pbix.bak
+~$*
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Logs ---
+*.log
+logs/
