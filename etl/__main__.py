@@ -4,6 +4,9 @@
     python -m etl load-dims --only airports     # one or more, comma separated
     python -m etl load-eurostat                 # period from config/scope.yaml
     python -m etl load-eurostat --from 2023-01 --to 2024-12
+    python -m etl generate                      # synthetic flights -> fact_flight
+    python -m etl check-calibration             # flights add up to Eurostat? (E8)
+    python -m etl load-all                      # everything above, in order (E7)
     add --refresh to download source files again
 """
 
@@ -22,6 +25,7 @@ from etl.dimensions import airports, dates, static
 from etl.runlog import run_log
 from etl.settings import REPO_ROOT, load_config
 from etl.sources import eurostat
+from etl.synthetic import load as synthetic
 
 log = logging.getLogger("etl")
 
@@ -87,6 +91,53 @@ def load_eurostat(start: str, end: str, refresh: bool) -> int:
     return 0
 
 
+def generate_flights(seed: int | None) -> int:
+    try:
+        with run_log("synthetic_flights", {"seed": seed}) as stats, get_engine().begin() as conn:
+            result = synthetic.run(conn, seed)
+            stats.rows_extracted = result.route_months
+            stats.rows_loaded = result.flights
+            stats.warning_count = result.skipped
+    except Exception:
+        log.exception("synthetic flight generation failed")
+        return 1
+    log.info(
+        "fact_flight %d flights, %d passengers from %d route-months (%d skipped). "
+        "Calibration OK.",
+        result.flights,
+        result.passengers,
+        result.route_months,
+        result.skipped,
+    )
+    return 0
+
+
+def check_calibration() -> int:
+    with get_engine().connect() as conn:
+        bad = synthetic.check_calibration(conn)
+        flights = conn.execute(text("SELECT count(*) FROM fact_flight")).scalar_one()
+    if flights == 0:
+        log.error("fact_flight is empty. Run: python -m etl generate")
+        return 1
+    if not bad.empty:
+        log.error("%d route-months do not match Eurostat:\n%s", len(bad), bad.to_string())
+        return 1
+    log.info("Calibration OK: %d flights match the Eurostat monthly totals exactly.", flights)
+    return 0
+
+
+def load_all(refresh: bool) -> int:
+    """Dimensions, Eurostat, then synthetic flights. A failing dimension does not
+    stop the rest (E6), but flights are only generated from fresh Eurostat data."""
+    period = load_config("scope")["eurostat"]["period"]
+    failures = load_dims(list(DIMENSION_LOADERS), refresh)
+    if load_eurostat(period["from"], period["to"], refresh):
+        log.error("Skipping flight generation because the Eurostat load failed")
+        return 1
+    failures += generate_flights(None)
+    return 1 if failures else 0
+
+
 def year_month(value: str) -> str:
     if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", value):
         raise argparse.ArgumentTypeError(f"expected YYYY-MM, got {value!r}")
@@ -107,6 +158,14 @@ def main(argv: list[str] | None = None) -> int:
     euro.add_argument("--to", dest="end", type=year_month, default=period["to"])
     euro.add_argument("--refresh", action="store_true", help="download source files again")
 
+    gen = sub.add_parser("generate", help="generate synthetic flights into fact_flight")
+    gen.add_argument("--seed", type=int, help="override the seed from config/pax_mix.yaml")
+
+    sub.add_parser("check-calibration", help="compare fact_flight with fact_route_month")
+
+    all_ = sub.add_parser("load-all", help="load-dims + load-eurostat + generate")
+    all_.add_argument("--refresh", action="store_true", help="download source files again")
+
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)-5s %(message)s")
 
@@ -123,6 +182,15 @@ def main(argv: list[str] | None = None) -> int:
         if args.start > args.end:
             parser.error("--from must not be after --to")
         return load_eurostat(args.start, args.end, args.refresh)
+
+    if args.command == "generate":
+        return generate_flights(args.seed)
+
+    if args.command == "check-calibration":
+        return check_calibration()
+
+    if args.command == "load-all":
+        return load_all(args.refresh)
 
     return 0
 

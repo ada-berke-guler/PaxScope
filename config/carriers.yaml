@@ -4,7 +4,10 @@
 carriers:
   - code: AR7
     name: Aurelia Air
+    share: 0.5 # chance that a daily slot on a route goes to this airline
   - code: SV7
     name: Sunvale Airways
+    share: 0.3
   - code: MR7
     name: Meridia Air
+    share: 0.2

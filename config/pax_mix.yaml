@@ -1,0 +1,39 @@
+# Rules for the synthetic flight generator. All values are assumptions, not observed data.
+
+seed: 42 # same seed -> same synthetic data (override with SYNTH_SEED in .env)
+
+# Share of all passengers on a flight.
+infant_rate: # under 2, no own seat
+  normal: 0.015
+  school_holiday: 0.030
+child_rate: # 2-11, own seat
+  normal: 0.08
+  school_holiday: 0.18
+female_share_of_adults: 0.51
+
+# Family markets: multiplier on child and infant rates, by country of the non-partner airport.
+market_family_factor:
+  DE: 1.00
+  NL: 1.10
+  BE: 1.05
+
+# Weekly program: relative number of flights per ISO weekday (1 = Monday).
+# Leisure routes peak at the weekend.
+weekday_weights:
+  1: 1.00
+  2: 0.80
+  3: 0.85
+  4: 0.95
+  5: 1.10
+  6: 1.25
+  7: 1.15
+
+# Random spread of empty seats between flights of the same route and month
+# (log-normal sigma). Monthly totals stay exact; only the split changes.
+empty_seat_noise_sigma: 0.6
+
+# Max infants per flight as a share of seats (one infant per adult, limited lap-belts/oxygen masks).
+max_infant_share_of_seats: 0.08
+
+# Fallback when Eurostat has no seat count for a route-month.
+default_seats_per_flight: 189

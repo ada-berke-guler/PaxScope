@@ -1,7 +1,7 @@
 # Run from the repo root with the virtual environment activated.
 # On Windows, install make once with:  winget install ezwinports.make
 
-.PHONY: help install up down db-shell migrate downgrade db-reset load-dims load-eurostat test
+.PHONY: help install up down db-shell migrate downgrade db-reset load-dims load-eurostat generate check-calibration load-all test
 
 help:
 	@echo "make install    install Python dependencies (incl. dev)"
@@ -13,6 +13,9 @@ help:
 	@echo "make db-reset   delete the database volume and migrate from scratch"
 	@echo "make load-dims  load dimension tables (airports, dates, aircraft, carriers, sources)"
 	@echo "make load-eurostat  load Eurostat monthly route data (period in config/scope.yaml)"
+	@echo "make generate   generate synthetic flights (fact_flight)"
+	@echo "make check-calibration  verify flights add up to Eurostat totals"
+	@echo "make load-all   migrate + everything above, in order"
 	@echo "make test       run Python tests"
 
 install:
@@ -43,6 +46,15 @@ load-dims:
 
 load-eurostat:
 	python -m etl load-eurostat
+
+generate:
+	python -m etl generate
+
+check-calibration:
+	python -m etl check-calibration
+
+load-all: migrate
+	python -m etl load-all
 
 test:
 	python -m pytest

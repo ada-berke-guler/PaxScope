@@ -2,6 +2,12 @@
 # type_code is the public IATA aircraft type code. Seats are a typical
 # all-economy leisure configuration, not any specific airline's layout.
 aircraft:
+  - type_code: "73G"
+    name: Boeing 737-700
+    seats: 149
+  - type_code: "319"
+    name: Airbus A319
+    seats: 156
   - type_code: "320"
     name: Airbus A320
     seats: 180
@@ -23,3 +29,6 @@ aircraft:
   - type_code: "32Q"
     name: Airbus A321neo
     seats: 232
+  - type_code: "763"
+    name: Boeing 767-300ER
+    seats: 259

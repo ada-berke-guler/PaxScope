@@ -24,6 +24,16 @@
 
 Every synthetic row is flagged with `is_synthetic = true`.
 
+### How the synthetic flights are made
+
+For each route and month, the generator takes Eurostat's real totals (passengers, seats, flights) and creates exactly that many flights:
+
+- **Schedule:** a weekly program (busier at weekends) with flight numbers that repeat every week. Outbound numbers are even, return flights odd.
+- **Aircraft:** a mix of the two aircraft sizes around Eurostat's average seats per flight.
+- **Passengers:** the monthly total is split over the flights by spreading the month's empty seats at random. Adults, children and infants follow `config/pax_mix.yaml`, with more children during school holidays.
+- **Calibration:** for every route-month, the flights add up **exactly** to Eurostat's passenger and flight counts. The load fails if they do not, and `make check-calibration` / `etl/tests/test_calibration_db.py` verify it in the database.
+- **Reproducible:** a fixed seed gives bit-for-bit the same data on every run.
+
 **Scope:** routes from Germany, the Netherlands and Belgium to Antalya (AYT), both directions, January 2022 to December 2024 (the latest month Eurostat publishes for these routes). See [docs/data_coverage.md](docs/data_coverage.md) for the loaded routes and quality check results.
 
 ## Tech stack
@@ -53,10 +63,10 @@ source .venv/bin/activate       # Windows: .venv\Scripts\Activate.ps1
 make install                    # Python dependencies
 
 make up                         # start PostgreSQL
-make migrate                    # create tables
-make load-dims                  # airports, dates, aircraft, airlines, sources
-make load-eurostat              # real monthly route data -> fact_route_month
+make load-all                   # create tables, load all data, generate flights (~1 min)
 make test                       # run tests
+
+# or step by step: make migrate, load-dims, load-eurostat, generate, check-calibration
 ```
 
 ## Data sources
@@ -74,8 +84,8 @@ The MIT license covers the code in this repository only, not the data.
 - [x] Project structure
 - [x] Database and dimension tables
 - [x] ETL: OurAirports, Eurostat
-- [ ] ETL: DHMİ
-- [ ] Synthetic flight generator with calibration test
+- [x] Synthetic flight generator with calibration test
+- [ ] ETL: DHMİ (moved to v1.1)
 - [ ] REST API
 - [ ] React frontend
 - [ ] Deployment and live demo
