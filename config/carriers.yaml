@@ -1,0 +1,10 @@
+# Fictional airlines. Codes use the pattern two letters + one digit (e.g. AR7).
+# Real IATA airline codes have 2 characters and real ICAO codes have 3 letters,
+# so this pattern can never match a real airline. etl/tests/test_config.py enforces it.
+carriers:
+  - code: AR7
+    name: Aurelia Air
+  - code: SV7
+    name: Sunvale Airways
+  - code: MR7
+    name: Meridia Air

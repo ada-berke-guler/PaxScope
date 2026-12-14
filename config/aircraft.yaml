@@ -1,0 +1,25 @@
+# Aircraft types used by the synthetic flight generator.
+# type_code is the public IATA aircraft type code. Seats are a typical
+# all-economy leisure configuration, not any specific airline's layout.
+aircraft:
+  - type_code: "320"
+    name: Airbus A320
+    seats: 180
+  - type_code: "32N"
+    name: Airbus A320neo
+    seats: 186
+  - type_code: "738"
+    name: Boeing 737-800
+    seats: 189
+  - type_code: "7M8"
+    name: Boeing 737 MAX 8
+    seats: 189
+  - type_code: "739"
+    name: Boeing 737-900ER
+    seats: 215
+  - type_code: "321"
+    name: Airbus A321
+    seats: 220
+  - type_code: "32Q"
+    name: Airbus A321neo
+    seats: 232

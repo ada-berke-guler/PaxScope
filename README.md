@@ -48,10 +48,12 @@ Requirements: Docker Desktop, Python 3.12+, GNU Make (Windows: `winget install e
 cp .env.example .env            # then change the password
 python -m venv .venv
 source .venv/bin/activate       # Windows: .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+make install                    # Python dependencies
 
 make up                         # start PostgreSQL
 make migrate                    # create tables
+make load-dims                  # airports, dates, aircraft, airlines, sources
+make test                       # run tests
 ```
 
 ## Data sources

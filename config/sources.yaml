@@ -1,0 +1,13 @@
+sources:
+  - name: Eurostat
+    url: https://ec.europa.eu/eurostat/web/transport/database
+    license_note: Reuse allowed with acknowledgement of the source (Eurostat copyright notice).
+  - name: DHMI
+    url: https://www.dhmi.gov.tr
+    license_note: Terms of use under review. Raw files are not stored in the repository.
+  - name: OurAirports
+    url: https://ourairports.com/data/
+    license_note: Public domain.
+  - name: PaxScope synthetic generator
+    url: https://github.com/ada-berke-guler/PaxScope
+    license_note: Synthetic flight-level data generated with a fixed seed, calibrated to Eurostat monthly totals.

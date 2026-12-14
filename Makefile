@@ -1,15 +1,21 @@
 # Run from the repo root with the virtual environment activated.
 # On Windows, install make once with:  winget install ezwinports.make
 
-.PHONY: help up down db-shell migrate downgrade db-reset
+.PHONY: help install up down db-shell migrate downgrade db-reset load-dims test
 
 help:
+	@echo "make install    install Python dependencies (incl. dev)"
 	@echo "make up         start PostgreSQL in Docker"
 	@echo "make down       stop containers (data is kept)"
 	@echo "make migrate    apply all migrations"
 	@echo "make downgrade  roll back the last migration"
 	@echo "make db-shell   open psql inside the container"
 	@echo "make db-reset   delete the database volume and migrate from scratch"
+	@echo "make load-dims  load dimension tables (airports, dates, aircraft, carriers, sources)"
+	@echo "make test       run Python tests"
+
+install:
+	python -m pip install -r requirements-dev.txt
 
 up:
 	docker compose up -d --wait
@@ -30,3 +36,9 @@ db-reset:
 	docker compose down -v
 	docker compose up -d --wait
 	alembic -c db/alembic.ini upgrade head
+
+load-dims:
+	python -m etl load-dims
+
+test:
+	python -m pytest
