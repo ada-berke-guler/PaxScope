@@ -42,7 +42,17 @@ docs/     data dictionary, architecture
 
 ## Getting started
 
-_Coming in the next steps._
+Requirements: Docker Desktop, Python 3.12+, GNU Make (Windows: `winget install ezwinports.make`).
+
+```bash
+cp .env.example .env            # then change the password
+python -m venv .venv
+source .venv/bin/activate       # Windows: .venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+
+make up                         # start PostgreSQL
+make migrate                    # create tables
+```
 
 ## Data sources
 
@@ -57,7 +67,7 @@ The MIT license covers the code in this repository only, not the data.
 ## Roadmap
 
 - [x] Project structure
-- [ ] Database and dimension tables
+- [x] Database and dimension tables
 - [ ] ETL: Eurostat, DHMİ, OurAirports
 - [ ] Synthetic flight generator with calibration test
 - [ ] REST API
