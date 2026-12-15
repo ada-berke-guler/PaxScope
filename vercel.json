@@ -1,0 +1,25 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["fra1"],
+  "services": {
+    "web": {
+      "root": "web",
+      "framework": "vite",
+      "buildCommand": "VITE_API_BASE_URL=/api npm run build"
+    },
+    "api": {
+      "root": ".",
+      "framework": "fastapi",
+      "entrypoint": "api.vercel:app",
+      "functions": {
+        "api/vercel.py": {
+          "excludeFiles": "{web/**,etl/**,db/**,docs/**,bi/**,config/**,data/**,api/tests/**}"
+        }
+      }
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "api" } },
+    { "source": "/(.*)", "destination": { "service": "web" } }
+  ]
+}

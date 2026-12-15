@@ -4,6 +4,14 @@ version = "0.1.0"
 description = "Airline passenger figures and load factor platform on open and synthetic data"
 requires-python = ">=3.12"
 license = { text = "MIT" }
+# What Vercel installs to run the API. Keep equal to api/requirements.txt (a test checks it).
+dependencies = [
+    "fastapi>=0.115,<1",
+    "uvicorn[standard]>=0.32,<1",
+    "sqlalchemy>=2.0,<3",
+    "psycopg[binary]>=3.2,<4",
+    "pydantic-settings>=2.6,<3",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["etl/tests", "api/tests"]

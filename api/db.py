@@ -95,6 +95,9 @@ def get_engine() -> Engine:
         pool_pre_ping=True,  # survive a database restart (free hosting sleeps)
         pool_size=5,
         max_overflow=5,
+        # Hosted databases often sit behind PgBouncer, where the next transaction can run on
+        # another server connection that does not know a statement prepared earlier.
+        connect_args={"prepare_threshold": None},
     )
 
 
