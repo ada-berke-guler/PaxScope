@@ -1,0 +1,183 @@
+import { Skeleton, Table, Text, Tooltip, UnstyledButton } from '@mantine/core'
+import { IconArrowDown, IconArrowUp, IconArrowsSort } from '@tabler/icons-react'
+import {
+  createColumnHelper,
+  flexRender,
+  getCoreRowModel,
+  useReactTable,
+  type SortingState,
+} from '@tanstack/react-table'
+import type { Flight, SortField } from '../api/client'
+import { formatDate, formatPercent } from '../utils/format'
+import classes from './FlightTable.module.css'
+
+export interface Sort {
+  field: SortField
+  order: 'asc' | 'desc'
+}
+
+interface Props {
+  /** undefined while the first page is loading */
+  flights: Flight[] | undefined
+  /** True while older rows are shown and new ones are on their way */
+  isUpdating: boolean
+  sort: Sort
+  onSortChange: (sort: Sort) => void
+}
+
+const SKELETON_ROWS = 12
+const LOAD_FACTOR_HELP = '(male + female + child) / seats. Infants have no seat and are excluded.'
+
+const column = createColumnHelper<Flight>()
+
+// Column ids are the sort names of the API. "satisfies" makes a typo a compile error.
+const id = <T extends SortField>(field: T) => field satisfies SortField
+
+const columns = [
+  column.accessor('carrier', {
+    id: id('carrier'),
+    header: 'Carrier',
+    cell: ({ row, getValue }) => <span title={row.original.carrier_name}>{getValue()}</span>,
+  }),
+  column.accessor('flight_no', { id: id('flight_no'), header: 'Flight' }),
+  column.accessor('dep', { id: id('dep'), header: 'Dep' }),
+  column.accessor('arr', { id: id('arr'), header: 'Arr' }),
+  column.accessor('date', {
+    id: id('date'),
+    header: 'Date',
+    cell: ({ getValue }) => formatDate(getValue()),
+  }),
+  column.accessor('aircraft', { id: id('aircraft'), header: 'Aircraft' }),
+  ...(
+    [
+      ['male', 'Male'],
+      ['female', 'Female'],
+      ['child', 'Child'],
+      ['infant', 'Infant'],
+      ['total', 'Total'],
+    ] as const
+  ).map(([field, header]) =>
+    column.accessor(field, { id: id(field), header, meta: { numeric: true } }),
+  ),
+  column.accessor('load_factor', {
+    id: id('load_factor'),
+    header: 'Load factor',
+    cell: ({ getValue }) => formatPercent(getValue()),
+    meta: { numeric: true, help: LOAD_FACTOR_HELP },
+  }),
+]
+
+export function FlightTable({ flights, isUpdating, sort, onSortChange }: Props) {
+  const sorting: SortingState = [{ id: sort.field, desc: sort.order === 'desc' }]
+
+  // eslint-disable-next-line react-hooks/incompatible-library -- no React Compiler in this project
+  const table = useReactTable({
+    data: flights ?? [],
+    columns,
+    getRowId: (flight) => String(flight.id),
+    getCoreRowModel: getCoreRowModel(),
+    // The server sorts and pages 150,000 flights. The table only reports what was clicked.
+    manualSorting: true,
+    manualPagination: true,
+    enableSortingRemoval: false,
+    sortDescFirst: false,
+    state: { sorting },
+    onSortingChange: (updater) => {
+      const next = (typeof updater === 'function' ? updater(sorting) : updater)[0]
+      if (next) onSortChange({ field: next.id as SortField, order: next.desc ? 'desc' : 'asc' })
+    },
+  })
+
+  return (
+    <Table.ScrollContainer minWidth={960}>
+      <Table
+        className={classes.table}
+        striped
+        highlightOnHover
+        verticalSpacing="xs"
+        aria-busy={isUpdating || flights === undefined}
+      >
+        <Table.Thead>
+          {table.getHeaderGroups().map((group) => (
+            <Table.Tr key={group.id}>
+              {group.headers.map((header) => {
+                const { meta } = header.column.columnDef
+                const sorted = header.column.getIsSorted()
+                const Icon =
+                  sorted === 'asc'
+                    ? IconArrowUp
+                    : sorted === 'desc'
+                      ? IconArrowDown
+                      : IconArrowsSort
+                return (
+                  <Table.Th
+                    key={header.id}
+                    ta={meta?.numeric ? 'right' : undefined}
+                    aria-sort={
+                      sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined
+                    }
+                  >
+                    <Tooltip
+                      label={meta?.help}
+                      disabled={!meta?.help}
+                      events={{ hover: true, focus: true, touch: true }}
+                      multiline
+                      w={240}
+                    >
+                      <UnstyledButton
+                        fz="sm"
+                        className={classes.sortButton}
+                        onClick={header.column.getToggleSortingHandler()}
+                      >
+                        {flexRender(header.column.columnDef.header, header.getContext())}
+                        <Icon
+                          size={14}
+                          aria-hidden
+                          className={classes.sortIcon}
+                          data-inactive={!sorted || undefined}
+                        />
+                      </UnstyledButton>
+                    </Tooltip>
+                  </Table.Th>
+                )
+              })}
+            </Table.Tr>
+          ))}
+        </Table.Thead>
+        <Table.Tbody className={isUpdating ? classes.updating : undefined}>
+          {flights === undefined &&
+            Array.from({ length: SKELETON_ROWS }, (_, row) => (
+              <Table.Tr key={row}>
+                {columns.map((_, cell) => (
+                  <Table.Td key={cell}>
+                    <Skeleton height={20} />
+                  </Table.Td>
+                ))}
+              </Table.Tr>
+            ))}
+          {flights?.length === 0 && (
+            <Table.Tr>
+              <Table.Td colSpan={columns.length}>
+                <Text c="dimmed" ta="center" py="xl">
+                  No flights found
+                </Text>
+              </Table.Td>
+            </Table.Tr>
+          )}
+          {table.getRowModel().rows.map((row) => (
+            <Table.Tr key={row.id}>
+              {row.getVisibleCells().map((cell) => (
+                <Table.Td
+                  key={cell.id}
+                  ta={cell.column.columnDef.meta?.numeric ? 'right' : undefined}
+                >
+                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                </Table.Td>
+              ))}
+            </Table.Tr>
+          ))}
+        </Table.Tbody>
+      </Table>
+    </Table.ScrollContainer>
+  )
+}

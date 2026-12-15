@@ -43,6 +43,25 @@ jobs:
       - run: python -m black --check .
       - run: python -m pytest
 
+  web:
+    name: Lint and build (web)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run build # also runs the type check
+
   # Downloads the real Eurostat and OurAirports data, so it depends on other sites being up.
   # Run by hand from the Actions tab, not on every push.
   full-load:

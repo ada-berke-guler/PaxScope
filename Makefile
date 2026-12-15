@@ -1,10 +1,10 @@
 # Run from the repo root with the virtual environment activated.
 # On Windows, install make once with:  winget install ezwinports.make
 
-.PHONY: help install up down db-shell migrate downgrade db-reset load-dims load-eurostat generate check-calibration load-all api test lint format
+.PHONY: help install up down db-shell migrate downgrade db-reset load-dims load-eurostat generate check-calibration load-all api web gen-api test lint format
 
 help:
-	@echo "make install    install Python dependencies (incl. dev)"
+	@echo "make install    install Python (incl. dev) and web dependencies"
 	@echo "make up         start PostgreSQL in Docker"
 	@echo "make down       stop containers (data is kept)"
 	@echo "make migrate    apply all migrations"
@@ -17,12 +17,15 @@ help:
 	@echo "make check-calibration  verify flights add up to Eurostat totals"
 	@echo "make load-all   migrate + everything above, in order"
 	@echo "make api        run the API on http://localhost:8000 (docs at /docs)"
+	@echo "make web        run the web app on http://localhost:5173 (needs the API)"
+	@echo "make gen-api    regenerate the TypeScript API types (needs the API)"
 	@echo "make test       run Python tests"
 	@echo "make lint       check code style (ruff, black), same as CI"
 	@echo "make format     fix code style"
 
 install:
 	python -m pip install -r requirements-dev.txt
+	cd web && npm ci
 
 up:
 	docker compose up -d --wait
@@ -62,13 +65,21 @@ load-all: migrate
 api:
 	uvicorn api.main:app --reload --port 8000
 
+web:
+	cd web && npm run dev
+
+gen-api:
+	cd web && npm run gen:api
+
 test:
 	python -m pytest
 
 lint:
 	python -m ruff check .
 	python -m black --check .
+	cd web && npm run lint && npm run format:check
 
 format:
 	python -m ruff check --fix .
 	python -m black .
+	cd web && npm run format

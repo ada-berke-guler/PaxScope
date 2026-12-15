@@ -1,0 +1,37 @@
+.table {
+  font-variant-numeric: tabular-nums;
+}
+
+.table th {
+  white-space: nowrap;
+}
+
+.table td {
+  white-space: nowrap;
+}
+
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  border-radius: var(--mantine-radius-sm);
+
+  @mixin hover {
+    color: var(--mantine-primary-color-light-color);
+  }
+}
+
+.sortIcon {
+  flex-shrink: 0;
+}
+
+.sortIcon[data-inactive] {
+  opacity: 0.35;
+}
+
+/* The previous page stays visible, but faded, while the next one loads. */
+.updating {
+  opacity: 0.55;
+  transition: opacity 120ms ease 100ms;
+}

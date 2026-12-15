@@ -38,7 +38,7 @@ For each route and month, the generator takes Eurostat's real totals (passengers
 
 ## Tech stack
 
-Python 3.12 · pandas · SQLAlchemy · PostgreSQL 16 · Alembic · FastAPI · React 18 · TypeScript · Vite · TanStack Query / Table · Mantine · Power BI · Docker · GitHub Actions
+Python 3.12 · pandas · SQLAlchemy · PostgreSQL 16 · Alembic · FastAPI · React 19 · TypeScript · Vite · TanStack Query / Table · Mantine · Power BI · Docker · GitHub Actions
 
 ## Repository layout
 
@@ -54,17 +54,18 @@ docs/     data dictionary, architecture
 
 ## Getting started
 
-Requirements: Docker Desktop, Python 3.12+, GNU Make (Windows: `winget install ezwinports.make`).
+Requirements: Docker Desktop, Python 3.12+, Node.js 22.12+, GNU Make (Windows: `winget install ezwinports.make`).
 
 ```bash
 cp .env.example .env            # then change the password (and POSTGRES_PORT if 5432 is taken)
 python -m venv .venv
 source .venv/bin/activate       # Windows: .venv\Scripts\Activate.ps1
-make install                    # Python dependencies
+make install                    # Python and web dependencies
 
 make up                         # start PostgreSQL
 make load-all                   # create tables, load all data, generate flights (~1 min)
 make api                        # API on http://localhost:8000, docs at /docs
+make web                        # in a second terminal: web app on http://localhost:5173
 make test                       # run tests (API tests use a separate paxscope_test database)
 make lint                       # ruff + black, same checks as CI
 
@@ -91,7 +92,8 @@ The MIT license covers the code in this repository only, not the data.
 - [x] REST API: health, meta, airport search, flight list and detail
 - [x] REST API: filters, ±N day window, sorting, summary, similar flights
 - [x] API tests and CI
-- [ ] React frontend
+- [x] React frontend: flight table with sorting and paging
+- [ ] React frontend: filters, summary cards, similar flights, CSV export
 - [ ] Deployment and live demo
 - [ ] Power BI report
 
