@@ -133,22 +133,27 @@ def test_engine():
 
 
 @pytest.fixture(scope="session")
-def client(test_engine):
+def db(test_engine):
+    """Connection that sees the test data."""
+    with test_engine.connect() as conn:
+        insert_test_data(conn)
+        yield conn
+        conn.rollback()
+
+
+@pytest.fixture(scope="session")
+def client(db):
     # Imported here because api.main needs DATABASE_URL at import time.
     from api.db import get_conn
     from api.main import app
 
-    with test_engine.connect() as conn:
-        insert_test_data(conn)
+    def test_conn():
+        # Savepoint: a failing query must not break the transaction for later tests.
+        with db.begin_nested():
+            yield db
 
-        def test_conn():
-            # Savepoint: a failing query must not break the transaction for later tests.
-            with conn.begin_nested():
-                yield conn
-
-        app.dependency_overrides[get_conn] = test_conn
-        # Server errors become 500 responses, as they would for a real client.
-        with TestClient(app, raise_server_exceptions=False) as c:
-            yield c
-        app.dependency_overrides.clear()
-        conn.rollback()
+    app.dependency_overrides[get_conn] = test_conn
+    # Server errors become 500 responses, as they would for a real client.
+    with TestClient(app, raise_server_exceptions=False) as c:
+        yield c
+    app.dependency_overrides.clear()
