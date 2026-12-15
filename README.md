@@ -1,23 +1,30 @@
 # PaxScope
 
+[![CI](https://github.com/ada-berke-guler/PaxScope/actions/workflows/ci.yml/badge.svg)](https://github.com/ada-berke-guler/PaxScope/actions/workflows/ci.yml)
+
 **Airline passenger figures and load factor platform**, built on open data and calibrated synthetic flight data.
+
+**Live demo: [paxscopee.vercel.app](https://paxscopee.vercel.app)** · [API docs](https://paxscopee.vercel.app/api/docs) · [example search: Düsseldorf departures, 16 July 2023 ±7 days](https://paxscopee.vercel.app/?date=2023-07-16&window_days=7&dep=DUS)
+
+Nothing to install: click a flight number to compare the flight with similar ones, or export any search as CSV. The free database sleeps when nobody uses it, so the first load can take a little longer.
+
+![Searching Düsseldorf to Antalya and comparing a flight with similar ones](docs/images/demo.gif)
 
 > Inspired by the problem space I worked on during my airline internship. Built independently with open and synthetic data.
 
-> **Status:** work in progress. See the roadmap below.
-
 ## What it does
 
-- **Data layer:** a Python ETL pulls real monthly route data (Eurostat, DHMİ, OurAirports) into PostgreSQL, then generates **synthetic flight-level data** whose totals match the official monthly figures exactly.
-- **App layer:** FastAPI + React / TypeScript. Flight-level passenger table, ±7 day date window, single-flight and similar-flight search, sorting and filters.
-- **BI layer:** a Power BI report on the same database: load factor, seasonality, source markets.
+- **Data layer:** a Python ETL pulls real monthly route data (Eurostat) and airports (OurAirports) into PostgreSQL, then generates **synthetic flight-level data** whose totals match the official monthly figures exactly.
+- **App layer:** FastAPI + React / TypeScript. Flight-level passenger table, ±7 day date window, single-flight and similar-flight search, sorting, filters and CSV export.
+- **BI layer:** tested reporting views and [DAX measures](bi/README.md) for load factor, seasonality and source markets. The Power BI report itself follows in v1.1.
+
+More in the docs: [architecture and decisions](docs/architecture.md) · [data dictionary](docs/data_dictionary.md) · [data coverage](docs/data_coverage.md)
 
 ## What is real and what is synthetic
 
 | Data | Real or synthetic |
 |---|---|
 | Monthly passengers, seats and flights per route | **Real** (Eurostat) |
-| Monthly airport traffic | **Real** (Eurostat, DHMİ) |
 | Airports (IATA, ICAO, city, coordinates) | **Real** (OurAirports) |
 | Individual flights, flight numbers, passenger mix | **Synthetic**, generated with a fixed seed and calibrated so flights add up to the real monthly totals |
 | Airlines | **Fictional** brands and codes |
@@ -28,17 +35,17 @@ Every synthetic row is flagged with `is_synthetic = true`.
 
 For each route and month, the generator takes Eurostat's real totals (passengers, seats, flights) and creates exactly that many flights:
 
-- **Schedule:** a weekly program (busier at weekends) with flight numbers that repeat every week. Outbound numbers are even, return flights odd.
+- **Schedule:** more flights at weekends. The first flight of the day on a route always has the same number, so does the second, and so on. Numbers to Antalya are even, back odd.
 - **Aircraft:** a mix of the two aircraft sizes around Eurostat's average seats per flight.
 - **Passengers:** the monthly total is split over the flights by spreading the month's empty seats at random. Adults, children and infants follow `config/pax_mix.yaml`, with more children during school holidays.
-- **Calibration:** for every route-month, the flights add up **exactly** to Eurostat's passenger and flight counts. The load fails if they do not, and `make check-calibration` / `etl/tests/test_calibration_db.py` verify it in the database.
+- **Calibration:** for every route-month, the flights add up **exactly** to Eurostat's passenger and flight counts. The load fails if they do not, and `python -m etl check-calibration` verifies it in the database.
 - **Reproducible:** a fixed seed gives bit-for-bit the same data on every run.
 
 **Scope:** routes from Germany, the Netherlands and Belgium to Antalya (AYT), both directions, January 2022 to December 2024 (the latest month Eurostat publishes for these routes). See [docs/data_coverage.md](docs/data_coverage.md) for the loaded routes and quality check results.
 
 ## Tech stack
 
-Python 3.12 · pandas · SQLAlchemy · PostgreSQL 16 · Alembic · FastAPI · React 19 · TypeScript · Vite · TanStack Query / Table · Mantine · Power BI · Docker · GitHub Actions
+Python 3.12 · pandas · SQLAlchemy · PostgreSQL 16 · Alembic · FastAPI · React 19 · TypeScript · Vite · TanStack Query / Table · Mantine · Power BI · Docker · GitHub Actions · Vercel · Neon
 
 ## Repository layout
 
@@ -46,57 +53,79 @@ Python 3.12 · pandas · SQLAlchemy · PostgreSQL 16 · Alembic · FastAPI · Re
 etl/      extractors, transforms, synthetic flight generator, tests
 api/      FastAPI app and tests
 web/      React + TypeScript (Vite)
-bi/       Power BI report and notes
+bi/       DAX measures, theme and model notes for Power BI
 db/       Alembic migrations
-config/   configuration (e.g. passenger mix)
-docs/     data dictionary, architecture
+config/   scope, aircraft, fictional airlines, passenger mix
+docs/     architecture, data dictionary, data coverage
 ```
 
-## Getting started
+## Run it locally
 
-Requirements: Docker Desktop, Python 3.12+, Node.js 22.12+, GNU Make (Windows: `winget install ezwinports.make`).
+You only need this to change the code, the [live demo](https://paxscopee.vercel.app) shows everything else.
+
+Requirements: [Docker](https://www.docker.com/products/docker-desktop/) (running), [Python](https://www.python.org/downloads/) 3.12+, [Node.js](https://nodejs.org) 22.12+.
+
+**1. Get the code and create a virtual environment**
 
 ```bash
-cp .env.example .env            # then change the password (and POSTGRES_PORT if 5432 is taken)
+git clone https://github.com/ada-berke-guler/PaxScope.git
+cd PaxScope
 python -m venv .venv
-source .venv/bin/activate       # Windows: .venv\Scripts\Activate.ps1
-make install                    # Python and web dependencies
-
-make up                         # start PostgreSQL
-make load-all                   # create tables, load all data, generate flights (~1 min)
-make api                        # API on http://localhost:8000, docs at /docs
-make web                        # in a second terminal: web app on http://localhost:5173
-make test                       # run tests (API tests use a separate paxscope_test database)
-make lint                       # ruff + black, same checks as CI
-
-# or step by step: make migrate, load-dims, load-eurostat, generate, check-calibration
 ```
+
+| | Windows (PowerShell) | macOS / Linux |
+|---|---|---|
+| Activate it | `.venv\Scripts\Activate.ps1` | `source .venv/bin/activate` |
+| Create the settings file | `Copy-Item .env.example .env` | `cp .env.example .env` |
+
+The values in `.env` work as they are. If port 5432 is already in use, change it in both `POSTGRES_PORT` and `DATABASE_URL`.
+
+**2. Install, start the database and load the data** (the download and load take about a minute)
+
+```bash
+python -m pip install -r requirements-dev.txt
+docker compose up -d --wait
+python -m alembic -c db/alembic.ini upgrade head
+python -m etl load-all
+```
+
+**3. Start the API and the web app** in two terminals
+
+```bash
+python -m uvicorn api.main:app --port 8000      # terminal 1, with .venv active. Docs: http://localhost:8000/docs
+```
+
+```bash
+cd web                                          # terminal 2
+npm ci
+npm run dev                                     # http://localhost:5173
+```
+
+**Tests:** `python -m pytest` (uses a separate `paxscope_test` database) and `npm test` in `web/`.
+
+With GNU Make there are shortcuts for all of this, see `make help`.
+
+## Deployment
+
+One Vercel project serves both parts from the same domain: the web app at `/` and the API at `/api` ([vercel.json](vercel.json), [api/vercel.py](api/vercel.py)). The database is PostgreSQL on Neon, in the same region (Frankfurt). Every push to `main` is deployed. The only setting is `DATABASE_URL`.
 
 ## Data sources
 
 | Source | Content | License |
 |---|---|---|
-| [Eurostat](https://ec.europa.eu/eurostat) (`avia_par_*`, `avia_paoa`) | Monthly route and airport air passenger transport | Reuse allowed with attribution ([Eurostat copyright notice](https://ec.europa.eu/eurostat/about-us/policies/copyright)) |
-| [DHMİ](https://www.dhmi.gov.tr) | Monthly Turkish airport traffic statistics | Terms under review; raw files are not stored in this repo |
+| [Eurostat](https://ec.europa.eu/eurostat) (`avia_par_de`, `avia_par_nl`, `avia_par_be`) | Monthly passengers, seats and flights per route | Reuse allowed with attribution ([Eurostat copyright notice](https://ec.europa.eu/eurostat/about-us/policies/copyright)) |
 | [OurAirports](https://ourairports.com/data/) | Airport reference data | Public domain |
 
 The MIT license covers the code in this repository only, not the data.
 
 ## Roadmap
 
-- [x] Project structure
-- [x] Database and dimension tables
-- [x] ETL: OurAirports, Eurostat
-- [x] Synthetic flight generator with calibration test
-- [ ] ETL: DHMİ (moved to v1.1)
-- [x] REST API: health, meta, airport search, flight list and detail
-- [x] REST API: filters, ±N day window, sorting, summary, similar flights
-- [x] API tests and CI
-- [x] React frontend: flight table with sorting and paging
-- [x] React frontend: filters, shareable URLs, summary cards, load factor colors
-- [x] React frontend: similar flights, CSV export, tests
-- [ ] Deployment and live demo
-- [ ] Power BI report
+**v1.0:** data pipeline, synthetic flight generator, REST API, web app, tests, CI and live demo.
+
+**Planned for v1.1:**
+
+- [ ] Power BI report (views and measures are ready)
+- [ ] Monthly airport totals from DHMİ, the Turkish airport authority, once the terms of use are clear
 
 ## License
 

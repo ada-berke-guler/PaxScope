@@ -1,5 +1,7 @@
 # Power BI report
 
+> **Status:** the data model and measures below are ready. The report file follows in v1.1.
+
 Load factor, seasonality and source markets for the routes between Antalya and Germany, the Netherlands and Belgium, 2022 to 2024.
 
 ## Data model

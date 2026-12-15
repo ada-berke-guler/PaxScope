@@ -12,7 +12,7 @@ from api.settings import get_settings
 
 app = FastAPI(
     title="PaxScope API",
-    version="0.1.0",
+    version="1.0.0",
     description=(
         "Airline passenger figures on open data. Monthly route totals are real "
         "(Eurostat); flight-level data is simulated and calibrated to those totals."
