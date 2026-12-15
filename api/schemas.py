@@ -71,3 +71,34 @@ class FlightPage(BaseModel):
     total: int = Field(description="Number of flights matching the filters")
     page: int
     page_size: int
+
+
+class FlightSummary(BaseModel):
+    """Averages and ratios are null when no flight matches."""
+
+    total_flights: int
+    total_passengers: int = Field(description="Including infants")
+    avg_passengers: float | None = Field(description="Passengers per flight, including infants")
+    load_factor: float | None = Field(
+        description="Seated passengers / seats over all flights, not the mean of flight averages"
+    )
+    child_infant_ratio: float | None = Field(
+        description="(children + infants) / total passengers"
+    )
+
+
+class Deviation(BaseModel):
+    """Selected flight minus the group average."""
+
+    total: float = Field(description="Difference in passengers")
+    load_factor: float = Field(description="Difference in load factor, 0.05 = 5 points")
+
+
+class SimilarFlights(BaseModel):
+    flight: Flight = Field(description="The selected flight")
+    by: str
+    date_from: date
+    date_to: date
+    group: FlightSummary = Field(description="Summary of the similar flights, without `flight`")
+    deviation: Deviation | None = Field(description="Null when there are no similar flights")
+    items: list[Flight] = Field(description="Similar flights, without `flight`")

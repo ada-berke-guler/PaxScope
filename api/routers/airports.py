@@ -1,20 +1,13 @@
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import Connection, Select, case, func, or_, select, union
+from sqlalchemy import Connection, case, func, or_, select
 
-from api.db import dim_airport, fact_route_month, get_conn
+from api.db import dim_airport, get_conn
+from api.queries import served_airport_keys
 from api.schemas import Airport
 
 router = APIRouter(tags=["airports"])
 
 a = dim_airport
-
-
-def served_airport_keys() -> Select:
-    """Airports with flights. Synthetic flights exist for every route-month, so the
-    1,500-row monthly table answers this instead of the 150,000-row flight table."""
-    rm = fact_route_month
-    keys = union(select(rm.c.dep_airport_key), select(rm.c.arr_airport_key)).subquery()
-    return select(keys.c[0])
 
 
 def airport_columns():

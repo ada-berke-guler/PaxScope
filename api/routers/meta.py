@@ -2,7 +2,8 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import Connection, func, select
 
 from api.db import dim_aircraft, dim_airport, dim_carrier, fact_flight, get_conn
-from api.routers.airports import airport_columns, served_airport_keys
+from api.queries import served_airport_keys
+from api.routers.airports import airport_columns
 from api.schemas import Meta
 
 router = APIRouter(tags=["meta"])

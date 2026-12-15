@@ -88,7 +88,7 @@ The MIT license covers the code in this repository only, not the data.
 - [x] Synthetic flight generator with calibration test
 - [ ] ETL: DHMİ (moved to v1.1)
 - [x] REST API: health, meta, airport search, flight list and detail
-- [ ] REST API: filters, ±N day window, sorting, summary, similar flights
+- [x] REST API: filters, ±N day window, sorting, summary, similar flights
 - [ ] React frontend
 - [ ] Deployment and live demo
 - [ ] Power BI report

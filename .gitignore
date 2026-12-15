@@ -12,6 +12,7 @@ data/staging/
 # --- Local planning docs (not part of the public repo) ---
 PRD_*.md
 NOTES_*.md
+HANDOFF_*.md
 
 # --- Python ---
 __pycache__/
