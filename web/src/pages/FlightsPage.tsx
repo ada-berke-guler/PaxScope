@@ -1,21 +1,24 @@
 import { Alert, Button, Group, Pagination, Paper, Stack, Text } from '@mantine/core'
-import { IconAlertTriangle } from '@tabler/icons-react'
+import { IconAlertTriangle, IconDownload } from '@tabler/icons-react'
 import { useEffect } from 'react'
 import { FlightFilters } from '../components/FlightFilters'
 import { FlightTable } from '../components/FlightTable'
 import { LoadFactorLegend } from '../components/LoadFactorLegend'
+import { SimilarFlightsDrawer } from '../components/SimilarFlightsDrawer'
 import { SummaryCards } from '../components/SummaryCards'
 import { useFilters } from '../hooks/useFilters'
 import { useFlights } from '../hooks/useFlights'
 import { useFlightSummary } from '../hooks/useFlightSummary'
 import { useMeta } from '../hooks/useMeta'
 import { useThresholds } from '../hooks/useThresholds'
+import { csvExportUrl } from '../utils/csvExport'
 import { formatNumber } from '../utils/format'
 
 const PAGE_SIZE = 50
 
 export function FlightsPage() {
-  const { filters, sort, page, isDefault, setFilters, setSort, setPage, reset } = useFilters()
+  const { filters, sort, page, flight, isDefault, setFilters, setSort, setPage, setFlight, reset } =
+    useFilters()
   const [thresholds, setThresholds] = useThresholds()
   const { data: meta } = useMeta()
   const summary = useFlightSummary(filters)
@@ -71,7 +74,24 @@ export function FlightsPage() {
         </Alert>
       ) : (
         <>
-          <LoadFactorLegend thresholds={thresholds} onChange={setThresholds} />
+          <Group justify="space-between">
+            <LoadFactorLegend thresholds={thresholds} onChange={setThresholds} />
+            {/* A plain link: the browser streams the file to disk, however large it is. */}
+            {data && data.total > 0 && (
+              <Button
+                component="a"
+                href={csvExportUrl(filters, sort)}
+                variant="default"
+                size="xs"
+                leftSection={<IconDownload size={14} />}
+              >
+                Export CSV
+              </Button>
+            )}
+          </Group>
+          <Text size="sm" c="dimmed">
+            Select a flight number to compare the flight with similar ones.
+          </Text>
           <Paper withBorder radius="md">
             <FlightTable
               flights={pageTooHigh ? undefined : data?.items}
@@ -79,6 +99,7 @@ export function FlightsPage() {
               sort={sort}
               onSortChange={setSort}
               thresholds={thresholds}
+              onSelect={setFlight}
             />
           </Paper>
           {data && data.total > 0 && !pageTooHigh && (
@@ -99,6 +120,11 @@ export function FlightsPage() {
           )}
         </>
       )}
+      <SimilarFlightsDrawer
+        flightId={flight}
+        onClose={() => setFlight(undefined)}
+        thresholds={thresholds}
+      />
     </Stack>
   )
 }

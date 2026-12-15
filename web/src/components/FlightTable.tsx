@@ -1,4 +1,4 @@
-import { Skeleton, Table, Text, Tooltip, UnstyledButton } from '@mantine/core'
+import { Anchor, Skeleton, Table, Text, Tooltip, UnstyledButton } from '@mantine/core'
 import { IconArrowDown, IconArrowUp, IconArrowsSort } from '@tabler/icons-react'
 import {
   createColumnHelper,
@@ -24,6 +24,8 @@ interface Props {
   onSortChange: (sort: Sort) => void
   /** Rows are colored by load factor (U4) */
   thresholds: Thresholds
+  /** A flight number was clicked (A4) */
+  onSelect: (flightId: number) => void
 }
 
 const SKELETON_ROWS = 12
@@ -40,7 +42,22 @@ const columns = [
     header: 'Carrier',
     cell: ({ row, getValue }) => <span title={row.original.carrier_name}>{getValue()}</span>,
   }),
-  column.accessor('flight_no', { id: id('flight_no'), header: 'Flight' }),
+  column.accessor('flight_no', {
+    id: id('flight_no'),
+    header: 'Flight',
+    // A real button, so it also works with the keyboard. A click handler on the row would not.
+    cell: ({ row: { original: flight }, getValue, table }) => (
+      <Anchor
+        component="button"
+        type="button"
+        size="sm"
+        aria-label={`${getValue()}, similar flights to ${flight.carrier} ${getValue()} on ${formatDate(flight.date)}`}
+        onClick={() => table.options.meta!.onSelect(flight.id)}
+      >
+        {getValue()}
+      </Anchor>
+    ),
+  }),
   column.accessor('dep', { id: id('dep'), header: 'Dep' }),
   column.accessor('arr', { id: id('arr'), header: 'Arr' }),
   column.accessor('date', {
@@ -76,14 +93,21 @@ const columns = [
   }),
 ]
 
-export function FlightTable({ flights, isUpdating, sort, onSortChange, thresholds }: Props) {
+export function FlightTable({
+  flights,
+  isUpdating,
+  sort,
+  onSortChange,
+  thresholds,
+  onSelect,
+}: Props) {
   const sorting: SortingState = [{ id: sort.field, desc: sort.order === 'desc' }]
 
   // eslint-disable-next-line react-hooks/incompatible-library -- no React Compiler in this project
   const table = useReactTable({
     data: flights ?? [],
     columns,
-    meta: { thresholds },
+    meta: { thresholds, onSelect },
     getRowId: (flight) => String(flight.id),
     getCoreRowModel: getCoreRowModel(),
     // The server sorts and pages 150,000 flights. The table only reports what was clicked.

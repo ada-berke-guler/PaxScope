@@ -104,6 +104,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/flights/export.csv': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Export Flights
+     * @description All flights matching the filters as a CSV file (U6), in the order of the table.
+     */
+    get: operations['export_flights_flights_export_csv_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/flights/{flight_id}': {
     parameters: {
       query?: never
@@ -559,6 +579,74 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['FlightSummary']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  export_flights_flights_export_csv_get: {
+    parameters: {
+      query?: {
+        /** @description Flight date (YYYY-MM-DD) */
+        date?: string | null
+        /** @description Also include ±N days. Requires `date`. */
+        window_days?: number
+        /** @description Carrier code, e.g. AR7 */
+        carrier?: string | null
+        /** @description Flight number without carrier code */
+        flight_no?: string | null
+        /** @description Departure airport (IATA) */
+        dep?: string | null
+        /** @description Arrival airport (IATA) */
+        arr?: string | null
+        /** @description Aircraft type code, e.g. 738 */
+        aircraft?: string | null
+        /** @description Minimum total passengers */
+        min_total?: number | null
+        /** @description Maximum total passengers */
+        max_total?: number | null
+        /** @description Minimum load factor, 0 to 1 */
+        min_lf?: number | null
+        /** @description Maximum load factor, 0 to 1 */
+        max_lf?: number | null
+        /** @description Column to sort by */
+        sort?:
+          | 'carrier'
+          | 'flight_no'
+          | 'dep'
+          | 'arr'
+          | 'date'
+          | 'aircraft'
+          | 'seats'
+          | 'male'
+          | 'female'
+          | 'child'
+          | 'infant'
+          | 'total'
+          | 'load_factor'
+        order?: 'asc' | 'desc'
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description CSV file */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'text/csv': unknown
         }
       }
       /** @description Validation Error */

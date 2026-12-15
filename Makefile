@@ -19,7 +19,7 @@ help:
 	@echo "make api        run the API on http://localhost:8000 (docs at /docs)"
 	@echo "make web        run the web app on http://localhost:5173 (needs the API)"
 	@echo "make gen-api    regenerate the TypeScript API types (needs the API)"
-	@echo "make test       run Python tests"
+	@echo "make test       run Python and web tests"
 	@echo "make lint       check code style (ruff, black), same as CI"
 	@echo "make format     fix code style"
 
@@ -73,6 +73,7 @@ gen-api:
 
 test:
 	python -m pytest
+	cd web && npm test
 
 lint:
 	python -m ruff check .

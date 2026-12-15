@@ -1,7 +1,8 @@
 /**
  * The state of the page (filters, sorting, page number) lives in the URL, so a copied link
  * opens the same search (A6). These functions translate between the URL and typed values.
- * The names in the URL are the parameter names of the API.
+ * The names in the URL are the parameter names of the API, except `flight`: the flight whose
+ * similar flights are open. It is not a filter, so it stays out of `filters`.
  */
 import type { FlightFilters, SortField } from '../api/client'
 
@@ -14,6 +15,7 @@ export interface SearchState {
   filters: FlightFilters
   sort: Sort
   page: number
+  flight?: number
 }
 
 export const MAX_WINDOW_DAYS = 7
@@ -91,11 +93,12 @@ export function parseSearch(search: URLSearchParams): SearchState {
       order: search.get('order') === 'desc' ? 'desc' : 'asc',
     },
     page: number('page', 1_000_000, /^\d{1,7}$/) || 1,
+    flight: number('flight', Number.MAX_SAFE_INTEGER, /^\d{1,16}$/) || undefined,
   }
 }
 
 /** State -> URL. Defaults are left out to keep links short. */
-export function toSearch({ filters, sort, page }: SearchState): URLSearchParams {
+export function toSearch({ filters, sort, page, flight }: SearchState): URLSearchParams {
   const search = new URLSearchParams()
   for (const [name, value] of Object.entries(filters)) {
     if (value === undefined || value === null) continue
@@ -105,5 +108,6 @@ export function toSearch({ filters, sort, page }: SearchState): URLSearchParams 
   if (sort.field !== DEFAULT_SORT.field) search.set('sort', sort.field)
   if (sort.order !== DEFAULT_SORT.order) search.set('order', sort.order)
   if (page > 1) search.set('page', String(page))
+  if (flight) search.set('flight', String(flight))
   return search
 }

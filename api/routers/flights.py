@@ -1,12 +1,15 @@
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
+from fastapi.responses import StreamingResponse
 from sqlalchemy import ColumnElement, Connection, RowMapping, extract, func, select
 
+from api.csv_export import csv_chunks
 from api.db import get_conn
 from api.filters import (
     MAX_WINDOW_DAYS,
     SORT_COLUMNS,
+    FlightExportParams,
     FlightFilters,
     FlightListParams,
     date_window,
@@ -56,13 +59,31 @@ def list_flights(
     return FlightPage(items=list(rows), total=total, page=params.page, page_size=params.page_size)
 
 
-# Must stay above /{flight_id}, otherwise "summary" would be read as a flight id.
+# The fixed paths must stay above /{flight_id}, otherwise they would be read as a flight id.
 @router.get("/summary", response_model=FlightSummary)
 def summarize_flights(
     filters: Annotated[FlightFilters, Query()], conn: Connection = Depends(get_conn)
 ):
     """Summary cards for the same filters as /flights."""
     return fetch_summary(conn, filters.conditions(conn))
+
+
+@router.get(
+    "/export.csv",
+    response_class=StreamingResponse,
+    responses={200: {"content": {"text/csv": {}}, "description": "CSV file"}},
+)
+def export_flights(
+    params: Annotated[FlightExportParams, Query()], conn: Connection = Depends(get_conn)
+):
+    """All flights matching the filters as a CSV file (U6), in the order of the table."""
+    stmt = flight_select().where(*params.conditions(conn)).order_by(*params.order_by(conn))
+    return StreamingResponse(
+        csv_chunks(conn, stmt),
+        media_type="text/csv; charset=utf-8",
+        # The name says it too: the file leaves the app and its "simulated" label behind.
+        headers={"Content-Disposition": 'attachment; filename="paxscope_simulated_flights.csv"'},
+    )
 
 
 @router.get("/{flight_id}", response_model=Flight, responses=NOT_FOUND)

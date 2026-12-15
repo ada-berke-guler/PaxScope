@@ -44,7 +44,7 @@ jobs:
       - run: python -m pytest
 
   web:
-    name: Lint and build (web)
+    name: Lint, test and build (web)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -60,6 +60,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
+      - run: npm test
       - run: npm run build # also runs the type check
 
   # Downloads the real Eurostat and OurAirports data, so it depends on other sites being up.

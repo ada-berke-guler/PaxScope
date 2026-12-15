@@ -8,11 +8,15 @@ export type Meta = components['schemas']['Meta']
 export type FlightListParams = NonNullable<paths['/flights']['get']['parameters']['query']>
 /** Filters shared by the table and the summary */
 export type FlightFilters = NonNullable<paths['/flights/summary']['get']['parameters']['query']>
+export type SimilarFlights = components['schemas']['SimilarFlights']
+export type SimilarBy = NonNullable<
+  NonNullable<paths['/flights/{flight_id}/similar']['get']['parameters']['query']>['by']
+>
 export type SortField = NonNullable<FlightListParams['sort']>
 
-export const api = createClient<paths>({
-  baseUrl: import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8000',
-})
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8000'
+
+export const api = createClient<paths>({ baseUrl: API_BASE_URL })
 
 /** openapi-fetch returns errors instead of throwing them. TanStack Query needs them thrown. */
 export async function unwrap<T>(

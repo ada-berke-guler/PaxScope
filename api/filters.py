@@ -152,11 +152,11 @@ KEYS_IN_CODE_ORDER: dict[str, tuple[ColumnElement, Select]] = {
 KEYS_IN_CODE_ORDER["arr"] = (f.c.arr_airport_key, KEYS_IN_CODE_ORDER["dep"][1])
 
 
-class FlightListParams(FlightFilters):
+class FlightExportParams(FlightFilters):
+    """Filters and sorting without paging: the CSV export returns every match."""
+
     sort: SortField = Field("date", description="Column to sort by")
     order: Literal["asc", "desc"] = "asc"
-    page: int = Field(1, ge=1, le=MAX_PAGE)
-    page_size: int = Field(DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE)
 
     def order_by(self, conn: Connection) -> list[ColumnElement]:
         """ORDER BY with a fixed order for equal values, so that no flight is
@@ -171,3 +171,8 @@ class FlightListParams(FlightFilters):
         if len(columns) == 1:
             directed += [f.c.flight_date, f.c.flight_id]
         return directed
+
+
+class FlightListParams(FlightExportParams):
+    page: int = Field(1, ge=1, le=MAX_PAGE)
+    page_size: int = Field(DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE)
