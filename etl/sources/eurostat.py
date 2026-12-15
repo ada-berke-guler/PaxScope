@@ -60,7 +60,9 @@ class EurostatResult:
 
 
 def extract(country: str, start: str, end: str, refresh: bool = False) -> Path:
-    path = RAW_DIR / "eurostat" / date.today().isoformat() / f"avia_par_{country}_{start}_{end}.csv.gz"
+    path = (
+        RAW_DIR / "eurostat" / date.today().isoformat() / f"avia_par_{country}_{start}_{end}.csv.gz"
+    )
     if path.exists() and not refresh:
         log.info("Using cached %s", path.name)
         return path
@@ -125,7 +127,9 @@ def transform(raw: pd.DataFrame, partner_icao: set[str], start: str, end: str) -
     index = ["airp_pr", "dep_icao", "arr_icao", "month_start"]
     # pivot (not pivot_table) raises if a route/month/measure appears twice.
     wide = df.pivot(index=index, columns="measure", values="value")
-    wide = wide.reindex(columns=MEASURES).reset_index().rename(columns={"airp_pr": "eurostat_route"})
+    wide = (
+        wide.reindex(columns=MEASURES).reset_index().rename(columns={"airp_pr": "eurostat_route"})
+    )
     wide.columns.name = None
     for col in MEASURES:
         wide[col] = wide[col].round().astype("Int64")

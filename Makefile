@@ -1,7 +1,7 @@
 # Run from the repo root with the virtual environment activated.
 # On Windows, install make once with:  winget install ezwinports.make
 
-.PHONY: help install up down db-shell migrate downgrade db-reset load-dims load-eurostat generate check-calibration load-all api test
+.PHONY: help install up down db-shell migrate downgrade db-reset load-dims load-eurostat generate check-calibration load-all api test lint format
 
 help:
 	@echo "make install    install Python dependencies (incl. dev)"
@@ -18,6 +18,8 @@ help:
 	@echo "make load-all   migrate + everything above, in order"
 	@echo "make api        run the API on http://localhost:8000 (docs at /docs)"
 	@echo "make test       run Python tests"
+	@echo "make lint       check code style (ruff, black), same as CI"
+	@echo "make format     fix code style"
 
 install:
 	python -m pip install -r requirements-dev.txt
@@ -62,3 +64,11 @@ api:
 
 test:
 	python -m pytest
+
+lint:
+	python -m ruff check .
+	python -m black --check .
+
+format:
+	python -m ruff check --fix .
+	python -m black .

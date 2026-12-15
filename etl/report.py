@@ -52,7 +52,7 @@ def coverage_markdown(
         "",
         "## Routes",
         "",
-        "| Route | Months | Complete | Passengers | Seats | Flights | Load factor | Seats / flight |",
+        "| Route | Months | Complete | Passengers | Seats | Flights | Load factor | Seats / flight |",  # noqa: E501
         "|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for route, r in g.iterrows():

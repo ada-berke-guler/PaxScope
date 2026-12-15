@@ -7,8 +7,12 @@ from etl.dimensions.dates import build_rows, date_row, easter_sunday, iata_seaso
 
 @pytest.mark.parametrize(
     ("year", "expected"),
-    [(2023, date(2023, 4, 9)), (2024, date(2024, 3, 31)), (2025, date(2025, 4, 20)),
-     (2026, date(2026, 4, 5))],
+    [
+        (2023, date(2023, 4, 9)),
+        (2024, date(2024, 3, 31)),
+        (2025, date(2025, 4, 20)),
+        (2026, date(2026, 4, 5)),
+    ],
 )
 def test_easter_sunday(year, expected):
     assert easter_sunday(year) == expected

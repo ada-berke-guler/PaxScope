@@ -6,7 +6,9 @@ import pytest
 
 from etl.sources.eurostat import read_raw, transform
 
-HEADER = "DATAFLOW,LAST UPDATE,freq,unit,tra_meas,airp_pr,TIME_PERIOD,OBS_VALUE,OBS_FLAG,CONF_STATUS\n"
+HEADER = (
+    "DATAFLOW,LAST UPDATE,freq,unit,tra_meas,airp_pr,TIME_PERIOD,OBS_VALUE,OBS_FLAG,CONF_STATUS\n"
+)
 
 
 def _csv(rows: list[tuple[str, str, str, str]]) -> pd.DataFrame:

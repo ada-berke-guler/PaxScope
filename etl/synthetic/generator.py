@@ -14,7 +14,7 @@ import calendar
 import hashlib
 from dataclasses import dataclass
 from datetime import date
-from functools import lru_cache
+from functools import cache
 from typing import Any
 
 import numpy as np
@@ -165,7 +165,7 @@ def ensure_capacity(seats: np.ndarray, needed: int, levels: list[int]) -> np.nda
     return seats
 
 
-@lru_cache(maxsize=None)
+@cache
 def _holiday(d: date) -> bool:
     return is_school_holiday(d)
 
@@ -189,7 +189,7 @@ class RouteMonth:
     flights: int
 
 
-@lru_cache(maxsize=None)
+@cache
 def carrier_for_slot(seed: int, pair: str, slot: int, carriers: tuple[Carrier, ...]) -> str:
     """The same daily slot on a route is always flown by the same airline,
     in both directions and in every month. Cached: only a few hundred slots exist."""
@@ -217,12 +217,12 @@ def generate_route_month(
     # 2. Passenger mix rates per flight.
     holiday = np.array([_holiday(d) for d in flight_dates], dtype=bool)
     family = cfg.market_family_factor.get(rm.home_country, 1.0)
-    infant_rate = np.where(
-        holiday, cfg.infant_rate["school_holiday"], cfg.infant_rate["normal"]
-    ) * family
-    child_rate = np.where(
-        holiday, cfg.child_rate["school_holiday"], cfg.child_rate["normal"]
-    ) * family
+    infant_rate = (
+        np.where(holiday, cfg.infant_rate["school_holiday"], cfg.infant_rate["normal"]) * family
+    )
+    child_rate = (
+        np.where(holiday, cfg.child_rate["school_holiday"], cfg.child_rate["normal"]) * family
+    )
 
     # 3. Aircraft: mix of sizes around Eurostat's average seats per flight.
     avg_seats = (rm.seats / n) if rm.seats else cfg.default_seats_per_flight
@@ -264,7 +264,10 @@ def generate_route_month(
     carrier_tuple = tuple(carriers)
     carrier = [carrier_for_slot(cfg.seed, pair, int(s), carrier_tuple) for s in slots]
     flight_no = (
-        FLIGHT_NO_BASE + FLIGHT_NOS_PER_ROUTE * rm.pair_index + 2 * slots + (0 if rm.outbound else 1)
+        FLIGHT_NO_BASE
+        + FLIGHT_NOS_PER_ROUTE * rm.pair_index
+        + 2 * slots
+        + (0 if rm.outbound else 1)
     )
 
     return pd.DataFrame(
@@ -299,8 +302,12 @@ def build_route_months(df: pd.DataFrame, partner_iata: set[str]) -> tuple[list[R
     def home(r) -> str:
         return r.dep_iata if r.arr_iata in partner_iata else r.arr_iata
 
-    pairs = sorted({(home(r), r.arr_iata if r.arr_iata in partner_iata else r.dep_iata)
-                    for r in usable.itertuples()})
+    pairs = sorted(
+        {
+            (home(r), r.arr_iata if r.arr_iata in partner_iata else r.dep_iata)
+            for r in usable.itertuples()
+        }
+    )
     pair_index = {p: i for i, p in enumerate(pairs)}
 
     out = []

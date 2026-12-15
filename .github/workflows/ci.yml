@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: # manual run, also starts the full data load below
+
+permissions:
+  contents: read
+
+env:
+  # Throwaway database inside the CI runner, not a secret.
+  DATABASE_URL: postgresql+psycopg://paxscope:ci@localhost:5432/paxscope
+
+jobs:
+  python:
+    name: Lint and test (Python)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services: &postgres
+      db:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: paxscope
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: paxscope
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U paxscope"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: "**/requirements*.txt"
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m ruff check .
+      - run: python -m black --check .
+      - run: python -m pytest
+
+  # Downloads the real Eurostat and OurAirports data, so it depends on other sites being up.
+  # Run by hand from the Actions tab, not on every push.
+  full-load:
+    name: Full data load and calibration
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services: *postgres
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: "**/requirements*.txt"
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m alembic -c db/alembic.ini upgrade head
+      - run: python -m etl load-all
+      - run: python -m pytest etl/tests/test_calibration_db.py

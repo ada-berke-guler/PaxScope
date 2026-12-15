@@ -97,7 +97,9 @@ def copy_flights(conn: Connection, df: pd.DataFrame) -> None:
     buf.seek(0)
     raw = conn.connection.driver_connection  # the psycopg connection in this transaction
     with raw.cursor() as cur:
-        with cur.copy(f"COPY fact_flight ({', '.join(COPY_COLUMNS)}) FROM STDIN WITH (FORMAT csv)") as cp:
+        with cur.copy(
+            f"COPY fact_flight ({', '.join(COPY_COLUMNS)}) FROM STDIN WITH (FORMAT csv)"
+        ) as cp:
             while chunk := buf.read(1 << 20):
                 cp.write(chunk)
 
@@ -149,7 +151,9 @@ def run(conn: Connection, seed: int | None = None) -> GenerateResult:
     if not bad.empty:
         raise CalibrationError(f"{len(bad)} route-months do not match Eurostat:\n{bad.head()}")
 
-    aircraft_keys = dict(conn.execute(text("SELECT type_code, aircraft_key FROM dim_aircraft")).all())
+    aircraft_keys = dict(
+        conn.execute(text("SELECT type_code, aircraft_key FROM dim_aircraft")).all()
+    )
     missing = set(flights["aircraft_type"]) - aircraft_keys.keys()
     if missing:
         raise RuntimeError(f"Aircraft types not in dim_aircraft: {missing}. Run load-dims.")

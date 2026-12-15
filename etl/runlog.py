@@ -27,16 +27,14 @@ class RunStats:
 def _finish(run_id: int, status: str, stats: RunStats) -> None:
     with get_engine().begin() as conn:
         conn.execute(
-            text(
-                """
+            text("""
                 UPDATE etl_run_log
                 SET finished_at = now(), status = :status,
                     rows_extracted = :rows_extracted, rows_loaded = :rows_loaded,
                     error_count = :error_count, warning_count = :warning_count,
                     message = :message
                 WHERE run_id = :run_id
-                """
-            ),
+                """),
             {"run_id": run_id, "status": status, **stats.__dict__},
         )
 

@@ -82,9 +82,7 @@ class FlightSummary(BaseModel):
     load_factor: float | None = Field(
         description="Seated passengers / seats over all flights, not the mean of flight averages"
     )
-    child_infant_ratio: float | None = Field(
-        description="(children + infants) / total passengers"
-    )
+    child_infant_ratio: float | None = Field(description="(children + infants) / total passengers")
 
 
 class Deviation(BaseModel):

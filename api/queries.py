@@ -65,7 +65,7 @@ def summary_select() -> Select:
         func.coalesce(total, 0).label("total_passengers"),
         (cast(total, Float) / func.nullif(func.count(), 0)).label("avg_passengers"),
         (cast(seated, Float) / func.sum(f.c.seats)).label("load_factor"),
-        (
-            cast(func.sum(f.c.pax_child + f.c.pax_infant), Float) / func.nullif(total, 0)
-        ).label("child_infant_ratio"),
+        (cast(func.sum(f.c.pax_child + f.c.pax_infant), Float) / func.nullif(total, 0)).label(
+            "child_infant_ratio"
+        ),
     ).select_from(f)

@@ -1,13 +1,13 @@
 """Command line entry point.
 
-    python -m etl load-dims                     # all dimension tables
-    python -m etl load-dims --only airports     # one or more, comma separated
-    python -m etl load-eurostat                 # period from config/scope.yaml
-    python -m etl load-eurostat --from 2023-01 --to 2024-12
-    python -m etl generate                      # synthetic flights -> fact_flight
-    python -m etl check-calibration             # flights add up to Eurostat? (E8)
-    python -m etl load-all                      # everything above, in order (E7)
-    add --refresh to download source files again
+python -m etl load-dims                     # all dimension tables
+python -m etl load-dims --only airports     # one or more, comma separated
+python -m etl load-eurostat                 # period from config/scope.yaml
+python -m etl load-eurostat --from 2023-01 --to 2024-12
+python -m etl generate                      # synthetic flights -> fact_flight
+python -m etl check-calibration             # flights add up to Eurostat? (E8)
+python -m etl load-all                      # everything above, in order (E7)
+add --refresh to download source files again
 """
 
 import argparse
@@ -52,7 +52,9 @@ def load_dims(names: list[str], refresh: bool) -> int:
         try:
             with run_log(table, {"refresh": refresh}) as stats, get_engine().begin() as conn:
                 stats.rows_loaded = loader(conn, refresh)
-            log.info("%-13s %6d rows  (%.1fs)", table, stats.rows_loaded, time.perf_counter() - started)
+            log.info(
+                "%-13s %6d rows  (%.1fs)", table, stats.rows_loaded, time.perf_counter() - started
+            )
         except Exception:
             failures += 1
             log.exception("%s failed", table)

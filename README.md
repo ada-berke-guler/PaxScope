@@ -65,7 +65,8 @@ make install                    # Python dependencies
 make up                         # start PostgreSQL
 make load-all                   # create tables, load all data, generate flights (~1 min)
 make api                        # API on http://localhost:8000, docs at /docs
-make test                       # run tests
+make test                       # run tests (API tests use a separate paxscope_test database)
+make lint                       # ruff + black, same checks as CI
 
 # or step by step: make migrate, load-dims, load-eurostat, generate, check-calibration
 ```
@@ -89,6 +90,7 @@ The MIT license covers the code in this repository only, not the data.
 - [ ] ETL: DHMİ (moved to v1.1)
 - [x] REST API: health, meta, airport search, flight list and detail
 - [x] REST API: filters, ±N day window, sorting, summary, similar flights
+- [x] API tests and CI
 - [ ] React frontend
 - [ ] Deployment and live demo
 - [ ] Power BI report

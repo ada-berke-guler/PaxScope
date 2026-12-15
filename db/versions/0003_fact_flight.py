@@ -64,7 +64,9 @@ def upgrade() -> None:
         sa.CheckConstraint(
             "pax_male + pax_female + pax_child <= seats", name="ck_fact_flight_fits_seats"
         ),
-        sa.CheckConstraint("dep_airport_key <> arr_airport_key", name="ck_fact_flight_two_airports"),
+        sa.CheckConstraint(
+            "dep_airport_key <> arr_airport_key", name="ck_fact_flight_two_airports"
+        ),
     )
     op.create_index("ix_fact_flight_date", "fact_flight", ["flight_date"])
     op.create_index(
@@ -73,7 +75,9 @@ def upgrade() -> None:
         ["dep_airport_key", "arr_airport_key", "flight_date"],
     )
     op.create_index(
-        "ix_fact_flight_carrier_no_date", "fact_flight", ["carrier_code", "flight_no", "flight_date"]
+        "ix_fact_flight_carrier_no_date",
+        "fact_flight",
+        ["carrier_code", "flight_no", "flight_date"],
     )
     op.create_index("ix_fact_flight_route_month", "fact_flight", ["route_month_id"])
 

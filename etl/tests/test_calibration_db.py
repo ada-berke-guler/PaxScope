@@ -1,7 +1,8 @@
 """E8 calibration test against the real database.
 
 Skipped when no database is reachable or fact_flight is empty, so the unit
-tests still run anywhere. In CI the database is loaded first, so it runs there.
+tests still run anywhere. The "full-load" CI job (started by hand) loads the real
+data first and runs it there.
 """
 
 import pytest

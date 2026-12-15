@@ -136,7 +136,10 @@ def test_flight_numbers_repeat_weekly_and_are_unique_per_day():
 def test_school_holidays_have_more_children():
     july = generate_route_month(_rm(month_start=date(2023, 7, 1)), AIRCRAFT, CARRIERS, CFG)
     june = generate_route_month(_rm(month_start=date(2023, 6, 1)), AIRCRAFT, CARRIERS, CFG)
-    share = lambda df: df["pax_child"].sum() / df[["pax_male", "pax_female", "pax_child"]].to_numpy().sum()  # noqa: E731
+
+    def share(df):
+        return df["pax_child"].sum() / df[["pax_male", "pax_female", "pax_child"]].to_numpy().sum()
+
     assert share(july) > share(june) * 1.5
 
 
@@ -158,9 +161,17 @@ def test_generate_many_route_months_and_calibration_check():
             (4, "AMS", "AYT", "NL", "TR", 30, 20, date(2024, 3, 1), None, None, None),
         ],
         columns=[
-            "route_month_id", "dep_iata", "arr_iata", "dep_country", "arr_country",
-            "dep_airport_key", "arr_airport_key", "month_start",
-            "passengers_on_board", "seats", "flights",
+            "route_month_id",
+            "dep_iata",
+            "arr_iata",
+            "dep_country",
+            "arr_country",
+            "dep_airport_key",
+            "arr_airport_key",
+            "month_start",
+            "passengers_on_board",
+            "seats",
+            "flights",
         ],
     )
     rms, skipped = build_route_months(src, {"AYT"})

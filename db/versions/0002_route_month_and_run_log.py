@@ -34,9 +34,7 @@ def upgrade() -> None:
         sa.Column("seats", sa.Integer),
         sa.Column("flights", sa.Integer),
         sa.Column("eurostat_route", sa.Text, nullable=False),  # e.g. DE_EDDL_TR_LTAI
-        sa.Column(
-            "source_key", sa.Integer, sa.ForeignKey("dim_source.source_key"), nullable=False
-        ),
+        sa.Column("source_key", sa.Integer, sa.ForeignKey("dim_source.source_key"), nullable=False),
         sa.Column(
             "loaded_at", sa.DateTime(timezone=True), nullable=False, server_default=sa.func.now()
         ),
@@ -50,7 +48,9 @@ def upgrade() -> None:
             "passengers_carried >= 0 AND passengers_on_board >= 0 AND seats >= 0 AND flights >= 0",
             name="ck_route_month_non_negative",
         ),
-        sa.CheckConstraint("dep_airport_key <> arr_airport_key", name="ck_route_month_two_airports"),
+        sa.CheckConstraint(
+            "dep_airport_key <> arr_airport_key", name="ck_route_month_two_airports"
+        ),
     )
 
     op.create_table(

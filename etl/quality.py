@@ -28,9 +28,7 @@ def _month(value) -> str:
     return pd.Timestamp(value).strftime("%Y-%m")
 
 
-def check_routes(
-    df: pd.DataFrame, known_icao: set[str]
-) -> tuple[pd.DataFrame, list[Issue]]:
+def check_routes(df: pd.DataFrame, known_icao: set[str]) -> tuple[pd.DataFrame, list[Issue]]:
     """df: one row per directed route and month (output of eurostat.transform).
     Returns (rows that passed, issues)."""
     issues: list[Issue] = []

@@ -6,5 +6,21 @@ requires-python = ">=3.12"
 license = { text = "MIT" }
 
 [tool.pytest.ini_options]
-testpaths = ["etl/tests"]
+testpaths = ["etl/tests", "api/tests"]
 pythonpath = ["."]
+
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, import order, likely bugs, modern syntax
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI's way of declaring dependencies and parameters as defaults
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Path"]

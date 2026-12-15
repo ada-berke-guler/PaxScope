@@ -23,7 +23,12 @@ def airport_columns():
 
 @router.get("/airports", response_model=list[Airport])
 def search_airports(
-    q: str = Query(min_length=1, max_length=50, description="IATA code, city or airport name"),
+    q: str = Query(
+        min_length=1,
+        max_length=50,
+        pattern=r"^[^\x00]+$",  # PostgreSQL text cannot contain NUL
+        description="IATA code, city or airport name",
+    ),
     served_only: bool = Query(True, description="Only airports that have flights in the data"),
     limit: int = Query(10, ge=1, le=50),
     conn: Connection = Depends(get_conn),
