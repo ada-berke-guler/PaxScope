@@ -30,6 +30,12 @@
   opacity: 0.35;
 }
 
+.loadFactor {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 /* The previous page stays visible, but faded, while the next one loads. */
 .updating {
   opacity: 0.55;

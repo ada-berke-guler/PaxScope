@@ -9,12 +9,11 @@ import {
 } from '@tanstack/react-table'
 import type { Flight, SortField } from '../api/client'
 import { formatDate, formatPercent } from '../utils/format'
+import { loadFactorLevel, type Thresholds } from '../utils/loadFactor'
+import type { Sort } from '../utils/searchState'
 import classes from './FlightTable.module.css'
-
-export interface Sort {
-  field: SortField
-  order: 'asc' | 'desc'
-}
+import loadFactorClasses from './LoadFactor.module.css'
+import { LoadFactorMark } from './LoadFactorMark'
 
 interface Props {
   /** undefined while the first page is loading */
@@ -23,6 +22,8 @@ interface Props {
   isUpdating: boolean
   sort: Sort
   onSortChange: (sort: Sort) => void
+  /** Rows are colored by load factor (U4) */
+  thresholds: Thresholds
 }
 
 const SKELETON_ROWS = 12
@@ -62,18 +63,27 @@ const columns = [
   column.accessor('load_factor', {
     id: id('load_factor'),
     header: 'Load factor',
-    cell: ({ getValue }) => formatPercent(getValue()),
+    cell: ({ getValue, table }) => {
+      const { thresholds } = table.options.meta!
+      return (
+        <span className={classes.loadFactor}>
+          <LoadFactorMark level={loadFactorLevel(getValue(), thresholds)} />
+          {formatPercent(getValue())}
+        </span>
+      )
+    },
     meta: { numeric: true, help: LOAD_FACTOR_HELP },
   }),
 ]
 
-export function FlightTable({ flights, isUpdating, sort, onSortChange }: Props) {
+export function FlightTable({ flights, isUpdating, sort, onSortChange, thresholds }: Props) {
   const sorting: SortingState = [{ id: sort.field, desc: sort.order === 'desc' }]
 
   // eslint-disable-next-line react-hooks/incompatible-library -- no React Compiler in this project
   const table = useReactTable({
     data: flights ?? [],
     columns,
+    meta: { thresholds },
     getRowId: (flight) => String(flight.id),
     getCoreRowModel: getCoreRowModel(),
     // The server sorts and pages 150,000 flights. The table only reports what was clicked.
@@ -92,8 +102,6 @@ export function FlightTable({ flights, isUpdating, sort, onSortChange }: Props) 
     <Table.ScrollContainer minWidth={960}>
       <Table
         className={classes.table}
-        striped
-        highlightOnHover
         verticalSpacing="xs"
         aria-busy={isUpdating || flights === undefined}
       >
@@ -165,7 +173,11 @@ export function FlightTable({ flights, isUpdating, sort, onSortChange }: Props) 
             </Table.Tr>
           )}
           {table.getRowModel().rows.map((row) => (
-            <Table.Tr key={row.id}>
+            <Table.Tr
+              key={row.id}
+              className={loadFactorClasses.row}
+              data-level={loadFactorLevel(row.original.load_factor, thresholds)}
+            >
               {row.getVisibleCells().map((cell) => (
                 <Table.Td
                   key={cell.id}

@@ -93,7 +93,8 @@ The MIT license covers the code in this repository only, not the data.
 - [x] REST API: filters, ±N day window, sorting, summary, similar flights
 - [x] API tests and CI
 - [x] React frontend: flight table with sorting and paging
-- [ ] React frontend: filters, summary cards, similar flights, CSV export
+- [x] React frontend: filters, shareable URLs, summary cards, load factor colors
+- [ ] React frontend: similar flights, CSV export, tests
 - [ ] Deployment and live demo
 - [ ] Power BI report
 

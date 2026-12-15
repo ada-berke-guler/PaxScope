@@ -1,4 +1,5 @@
 import type { RowData } from '@tanstack/react-table'
+import type { Thresholds } from './utils/loadFactor'
 
 declare module '@tanstack/react-table' {
   // The type parameters must match the original declaration.
@@ -8,5 +9,10 @@ declare module '@tanstack/react-table' {
     numeric?: boolean
     /** Tooltip on the column header */
     help?: string
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  interface TableMeta<TData extends RowData> {
+    thresholds: Thresholds
   }
 }

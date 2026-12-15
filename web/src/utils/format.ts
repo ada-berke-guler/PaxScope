@@ -12,6 +12,13 @@ export function formatDate(iso: string): string {
   return dateFormat.format(new Date(`${iso}T00:00:00Z`))
 }
 
+/** Calendar arithmetic in UTC, so daylight saving changes cannot skip or repeat a day. */
+export function addDays(iso: string, days: number): string {
+  const date = new Date(`${iso}T00:00:00Z`)
+  date.setUTCDate(date.getUTCDate() + days)
+  return date.toISOString().slice(0, 10)
+}
+
 export function formatNumber(value: number): string {
   return numberFormat.format(value)
 }

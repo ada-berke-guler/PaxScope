@@ -3,8 +3,11 @@ import type { components, paths } from './schema'
 
 export type Flight = components['schemas']['Flight']
 export type FlightPage = components['schemas']['FlightPage']
+export type FlightSummary = components['schemas']['FlightSummary']
 export type Meta = components['schemas']['Meta']
 export type FlightListParams = NonNullable<paths['/flights']['get']['parameters']['query']>
+/** Filters shared by the table and the summary */
+export type FlightFilters = NonNullable<paths['/flights/summary']['get']['parameters']['query']>
 export type SortField = NonNullable<FlightListParams['sort']>
 
 export const api = createClient<paths>({

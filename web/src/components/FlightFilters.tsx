@@ -1,0 +1,160 @@
+import {
+  Button,
+  NumberInput,
+  Paper,
+  Select,
+  SimpleGrid,
+  type ComboboxItem,
+  type OptionsFilter,
+} from '@mantine/core'
+import { DatePickerInput } from '@mantine/dates'
+import { IconFilterOff } from '@tabler/icons-react'
+import type { FlightFilters as Filters, Meta } from '../api/client'
+import { addDays, formatDate } from '../utils/format'
+import { MAX_WINDOW_DAYS } from '../utils/searchState'
+import { FlightNoInput } from './FlightNoInput'
+import { RangeFilter } from './RangeFilter'
+
+interface Props {
+  meta: Meta | undefined
+  filters: Filters
+  onChange: (changes: Partial<Filters>) => void
+  canReset: boolean
+  onReset: () => void
+}
+
+/** "Düsseldorf" and "dusseldorf" should find the same city. */
+const fold = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+
+/** IATA code matches first, then city or airport name (A7). */
+const airportSearch: OptionsFilter = ({ options, search }) => {
+  const term = fold(search.trim())
+  const rank = (o: ComboboxItem) => (fold(o.value).startsWith(term) ? 0 : 1)
+  return (options as ComboboxItem[])
+    .filter((o) => fold(o.label).includes(term))
+    .sort((a, b) => rank(a) - rank(b))
+}
+
+/** Keeps an active filter visible when its code is unknown or the lists are not loaded yet. */
+function withCurrent(options: ComboboxItem[], value: string | null | undefined): ComboboxItem[] {
+  if (!value || options.some((o) => o.value === value)) return options
+  return [...options, { value, label: value }]
+}
+
+// The slider works in percent, the API and the URL in 0 to 1.
+const toPercent = (ratio: number | null | undefined) =>
+  ratio == null ? undefined : Math.round(ratio * 100)
+const toRatio = (percent: number | undefined) => (percent === undefined ? undefined : percent / 100)
+
+export function FlightFilters({ meta, filters, onChange, canReset, onReset }: Props) {
+  const airports = (meta?.airports ?? []).map((a) => ({
+    value: a.iata,
+    label: [a.iata, a.city, a.name].filter(Boolean).join(' · '),
+  }))
+  const carriers = (meta?.carriers ?? []).map((c) => ({
+    value: c.code,
+    label: `${c.code} · ${c.name}`,
+  }))
+  const aircraft = (meta?.aircraft ?? []).map((a) => ({
+    value: a.type_code,
+    label: `${a.type_code} · ${a.name}`,
+  }))
+  // Infants sit on a lap, so a full flight can carry more passengers than seats.
+  const maxSeats = Math.max(...(meta?.aircraft ?? []).map((a) => a.seats), 250)
+  const maxTotal = Math.ceil((maxSeats * 1.1) / 10) * 10
+
+  const { date } = filters
+  const windowDays = filters.window_days ?? 0
+  const { min, max } = meta?.date_range ?? {}
+
+  const select = (
+    name: 'carrier' | 'dep' | 'arr' | 'aircraft',
+    label: string,
+    options: ComboboxItem[],
+  ) => ({
+    label,
+    placeholder: 'Any',
+    data: withCurrent(options, filters[name]),
+    value: filters[name] ?? null,
+    onChange: (value: string | null) => onChange({ [name]: value ?? undefined }),
+    clearable: true,
+    searchable: true,
+    nothingFoundMessage: 'No match',
+  })
+
+  return (
+    <Paper withBorder radius="md" p="md" component="section" aria-label="Filters">
+      <SimpleGrid cols={{ base: 1, xs: 2, md: 4 }} verticalSpacing="sm">
+        <DatePickerInput
+          label="Date"
+          placeholder="Any"
+          clearable
+          value={date ?? null}
+          onChange={(value) => onChange({ date: value ?? undefined })}
+          valueFormat="DD MMM YYYY"
+          minDate={min ?? undefined}
+          maxDate={max ?? undefined}
+          defaultDate={date ?? max ?? undefined}
+        />
+        <NumberInput
+          label="± days"
+          description={
+            date && windowDays > 0
+              ? `${formatDate(addDays(date, -windowDays))} to ${formatDate(addDays(date, windowDays))}`
+              : undefined
+          }
+          inputWrapperOrder={['label', 'input', 'description']}
+          disabled={!date}
+          min={0}
+          max={MAX_WINDOW_DAYS}
+          clampBehavior="strict"
+          allowDecimal={false}
+          allowNegative={false}
+          value={windowDays}
+          onChange={(value) => onChange({ window_days: Number(value) })}
+        />
+        <Select {...select('carrier', 'Carrier', carriers)} />
+        <FlightNoInput
+          value={filters.flight_no ?? undefined}
+          onChange={(flight_no) => onChange({ flight_no })}
+        />
+        <Select {...select('dep', 'Departure', airports)} filter={airportSearch} />
+        <Select {...select('arr', 'Arrival', airports)} filter={airportSearch} />
+        <Select {...select('aircraft', 'Aircraft', aircraft)} />
+        <Button
+          variant="default"
+          mt={{ md: 25 }}
+          leftSection={<IconFilterOff size={16} />}
+          disabled={!canReset}
+          onClick={onReset}
+        >
+          Reset
+        </Button>
+      </SimpleGrid>
+      <SimpleGrid cols={{ base: 1, xs: 2 }} mt="md" spacing="xl">
+        <RangeFilter
+          label="Total passengers"
+          max={maxTotal}
+          step={5}
+          low={filters.min_total ?? undefined}
+          high={filters.max_total ?? undefined}
+          format={String}
+          onChange={(min_total, max_total) => onChange({ min_total, max_total })}
+        />
+        <RangeFilter
+          label="Load factor"
+          max={100}
+          step={1}
+          low={toPercent(filters.min_lf)}
+          high={toPercent(filters.max_lf)}
+          format={(value) => `${value}%`}
+          onChange={(low, high) => onChange({ min_lf: toRatio(low), max_lf: toRatio(high) })}
+        />
+      </SimpleGrid>
+    </Paper>
+  )
+}

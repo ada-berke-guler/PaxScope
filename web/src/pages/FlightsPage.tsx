@@ -1,74 +1,103 @@
 import { Alert, Button, Group, Pagination, Paper, Stack, Text } from '@mantine/core'
 import { IconAlertTriangle } from '@tabler/icons-react'
-import { useState } from 'react'
-import { FlightTable, type Sort } from '../components/FlightTable'
+import { useEffect } from 'react'
+import { FlightFilters } from '../components/FlightFilters'
+import { FlightTable } from '../components/FlightTable'
+import { LoadFactorLegend } from '../components/LoadFactorLegend'
+import { SummaryCards } from '../components/SummaryCards'
+import { useFilters } from '../hooks/useFilters'
 import { useFlights } from '../hooks/useFlights'
+import { useFlightSummary } from '../hooks/useFlightSummary'
+import { useMeta } from '../hooks/useMeta'
+import { useThresholds } from '../hooks/useThresholds'
 import { formatNumber } from '../utils/format'
 
 const PAGE_SIZE = 50
 
 export function FlightsPage() {
-  const [page, setPage] = useState(1)
-  const [sort, setSort] = useState<Sort>({ field: 'date', order: 'asc' })
-  const { data, error, isFetching, isPlaceholderData, refetch } = useFlights({
+  const { filters, sort, page, isDefault, setFilters, setSort, setPage, reset } = useFilters()
+  const [thresholds, setThresholds] = useThresholds()
+  const { data: meta } = useMeta()
+  const summary = useFlightSummary(filters)
+  const flights = useFlights({
+    ...filters,
     sort: sort.field,
     order: sort.order,
     page,
     page_size: PAGE_SIZE,
   })
+  const { data, isPlaceholderData } = flights
 
-  const changeSort = (next: Sort) => {
-    setSort(next)
-    setPage(1) // page 7 of the old order means nothing in the new one
-  }
-
-  if (error) {
-    return (
-      <Alert color="red" icon={<IconAlertTriangle />} title="Could not load the flights">
-        <Stack align="flex-start" gap="sm">
-          <Text size="sm">
-            {error.message}. The server may be starting up, try again in a moment.
-          </Text>
-          <Button
-            size="xs"
-            color="red"
-            variant="outline"
-            loading={isFetching}
-            onClick={() => refetch()}
-          >
-            Try again
-          </Button>
-        </Stack>
-      </Alert>
-    )
-  }
-
-  const first = (page - 1) * PAGE_SIZE + 1
-  const last = data ? Math.min(page * PAGE_SIZE, data.total) : 0
+  const pageCount = data ? Math.ceil(data.total / PAGE_SIZE) : 0
+  // An old link can point past the last page. "replace" keeps the bad page out of the history.
+  const pageTooHigh = !isPlaceholderData && pageCount > 0 && page > pageCount
+  useEffect(() => {
+    if (pageTooHigh) setPage(pageCount, { replace: true })
+  })
 
   return (
     <Stack>
-      <Paper withBorder radius="md">
-        <FlightTable
-          flights={data?.items}
-          isUpdating={isPlaceholderData}
-          sort={sort}
-          onSortChange={changeSort}
-        />
-      </Paper>
-      {data && data.total > 0 && (
-        <Group justify="space-between">
-          <Text size="sm" c="dimmed">
-            {formatNumber(first)}–{formatNumber(last)} of {formatNumber(data.total)} flights
-          </Text>
-          <Pagination
-            value={page}
-            onChange={setPage}
-            total={Math.ceil(data.total / PAGE_SIZE)}
-            size="sm"
-            getControlProps={(control) => ({ 'aria-label': `${control} page` })}
-          />
-        </Group>
+      <FlightFilters
+        meta={meta}
+        filters={filters}
+        onChange={setFilters}
+        canReset={!isDefault}
+        onReset={reset}
+      />
+      <SummaryCards
+        summary={summary.data}
+        isUpdating={summary.isPlaceholderData}
+        hasError={summary.isError}
+      />
+      {flights.error ? (
+        <Alert color="red" icon={<IconAlertTriangle />} title="Could not load the flights">
+          <Stack align="flex-start" gap="sm">
+            <Text size="sm">
+              {flights.error.message}. The server may be starting up, try again in a moment.
+            </Text>
+            <Button
+              size="xs"
+              color="red"
+              variant="outline"
+              loading={flights.isFetching}
+              onClick={() => {
+                void flights.refetch()
+                if (summary.isError) void summary.refetch()
+              }}
+            >
+              Try again
+            </Button>
+          </Stack>
+        </Alert>
+      ) : (
+        <>
+          <LoadFactorLegend thresholds={thresholds} onChange={setThresholds} />
+          <Paper withBorder radius="md">
+            <FlightTable
+              flights={pageTooHigh ? undefined : data?.items}
+              isUpdating={isPlaceholderData}
+              sort={sort}
+              onSortChange={setSort}
+              thresholds={thresholds}
+            />
+          </Paper>
+          {data && data.total > 0 && !pageTooHigh && (
+            <Group justify="space-between">
+              <Text size="sm" c="dimmed">
+                {formatNumber((page - 1) * PAGE_SIZE + 1)}–
+                {formatNumber(Math.min(page * PAGE_SIZE, data.total))} of {formatNumber(data.total)}{' '}
+                flights
+              </Text>
+              <Pagination
+                value={page}
+                onChange={setPage}
+                total={pageCount}
+                size="sm"
+                getControlProps={(control) => ({ 'aria-label': `${control} page` })}
+              />
+            </Group>
+          )}
+        </>
       )}
     </Stack>
   )
