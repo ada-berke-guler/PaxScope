@@ -1,5 +1,5 @@
 import { Anchor, Box, Skeleton, Table, Text, Tooltip, UnstyledButton } from '@mantine/core'
-import { IconArrowDown, IconArrowUp, IconArrowsSort } from '@tabler/icons-react'
+import { IconArrowDown, IconArrowUp, IconArrowsSort, IconChartHistogram } from '@tabler/icons-react'
 import {
   createColumnHelper,
   flexRender,
@@ -60,6 +60,7 @@ const columns = [
           {flight.carrier}{' '}
         </Box>
         {getValue()}
+        <IconChartHistogram size={14} aria-hidden className={classes.compare} />
         {/* Takes the place of the columns a phone has no room for. */}
         <Text component="span" size="xs" c="dimmed" hiddenFrom="sm" className={classes.route}>
           {flight.dep} to {flight.arr}
@@ -149,6 +150,7 @@ export function FlightTable({
         className={`${classes.table} ${classes.flights}`}
         verticalSpacing="xs"
         stickyHeader
+        highlightOnHover={Boolean(flights)}
         aria-busy={isUpdating || flights === undefined}
       >
         <Table.Thead>
@@ -210,15 +212,6 @@ export function FlightTable({
                 ))}
               </Table.Tr>
             ))}
-          {flights?.length === 0 && (
-            <Table.Tr>
-              <Table.Td colSpan={columns.length}>
-                <Text c="dimmed" ta="center" py="xl">
-                  No flights found
-                </Text>
-              </Table.Td>
-            </Table.Tr>
-          )}
           {table.getRowModel().rows.map((row) => (
             <Table.Tr key={row.id}>
               {row.getVisibleCells().map((cell) => {

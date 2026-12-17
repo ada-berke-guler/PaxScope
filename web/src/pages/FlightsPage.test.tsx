@@ -53,6 +53,7 @@ const similar = (id: number, changes: Partial<SimilarFlights> = {}): SimilarFlig
 })
 
 let answerSimilar: (id: number) => SimilarFlights | undefined
+let flights: Flight[]
 
 /** Addresses of the requests for similar flights */
 const similarRequests = () =>
@@ -60,6 +61,7 @@ const similarRequests = () =>
 
 beforeEach(() => {
   answerSimilar = (id) => similar(id)
+  flights = [flight(1), flight(2)]
   fetchMock.mockReset()
   fetchMock.mockImplementation(async (request) => {
     const { pathname } = new URL(request.url)
@@ -67,12 +69,17 @@ beforeEach(() => {
     const body = id
       ? answerSimilar(Number(id))
       : {
-          '/flights': { items: [flight(1), flight(2)], total: 2, page: 1, page_size: 50 },
+          '/flights': { items: flights, total: flights.length, page: 1, page_size: 50 },
           '/flights/summary': group(),
           '/meta': {
             carriers: [],
             aircraft: [],
-            airports: [],
+            airports: ['AYT', 'DUS'].map((iata) => ({
+              iata,
+              name: iata,
+              city: null,
+              country: 'XX',
+            })),
             date_range: { min: '2022-01-01', max: '2024-12-31' },
             total_flights: 2,
             is_synthetic: true,
@@ -104,6 +111,12 @@ describe('similar flights', () => {
     expect(passengers.textContent).toContain('170.0')
     const loadFactor = within(drawer).getByRole('group', { name: 'Load factor' })
     expect(loadFactor.textContent).toContain('80.0%−4.2 points')
+    // Both similar flights have 162 passengers, like this one. Their load factors are 80% and 95%.
+    expect(passengers.textContent).toContain('Same as all similar flights')
+    expect(loadFactor.textContent).toContain('Lower than 1 of 2 similar flights')
+    expect(within(loadFactor).getByRole('img').getAttribute('aria-label')).toBe(
+      'Similar flights between 80% and 95%, this flight 80%',
+    )
     expect(within(drawer).getByText('AR7 1102')).toBeTruthy()
   })
 
@@ -182,4 +195,37 @@ it('links to the CSV file of the current search', async () => {
   open('?dep=DUS&sort=total&page=1&flight=1')
   const link = await screen.findByText('Export CSV')
   expect(link.closest('a')!.href).toMatch(/\/flights\/export\.csv\?dep=DUS&sort=total$/)
+})
+
+describe('without results', () => {
+  it('offers more days and a reset, and keeps the keyboard focus on the results', async () => {
+    flights = []
+    const user = open('?dep=DUS&date=2023-02-16')
+    await user.click(await screen.findByRole('button', { name: 'Search ± 7 days' }))
+    expect(window.location.search).toBe('?date=2023-02-16&window_days=7&dep=DUS')
+    expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Results' }))
+
+    await user.click(await screen.findByRole('button', { name: 'Reset filters' }))
+    expect(window.location.search).toBe('')
+  })
+})
+
+it('announces the number of results', async () => {
+  open()
+  await waitFor(() =>
+    expect(screen.getByRole('status').textContent).toBe('2 flights found, page 1 of 1'),
+  )
+})
+
+it('does not offer the departure airport as arrival', async () => {
+  const user = open('?dep=DUS')
+  await screen.findByRole('button', { name: /similar flights to AR7 1001/ })
+  await user.click(screen.getByRole('combobox', { name: 'Arrival' }))
+  const list = document.getElementById(
+    screen.getByRole('combobox', { name: 'Arrival' }).getAttribute('aria-controls')!,
+  )!
+  // "hidden" because jsdom does not finish the opening animation.
+  const options = await within(list).findAllByRole('option', { hidden: true })
+  const disabled = options.filter((o) => o.hasAttribute('data-combobox-disabled'))
+  expect(disabled.map((o) => o.textContent)).toEqual(['DUS · DUS'])
 })

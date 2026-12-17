@@ -69,9 +69,13 @@ Panels use the Mantine `md` radius, controls the default radius, legend swatches
 
 - **Filter panel:** bordered panel with 7 fields, 2 range sliders and Reset. On phones it starts closed, and its button names the active filters. Sliders search on release, the flight number 400 ms after typing.
 - **Summary card:** muted label, big figure, muted note. Old values fade to 55% while new ones load.
-- **Flight table:** sort button in every header, sticky header, numbers aligned right, load factor cell tinted by level. The flight number opens the similar flights.
+- **Flight table:** sort button in every header, sticky header, row hover, numbers aligned right, load factor cell tinted by level. The flight number, with a small chart icon, opens the similar flights. Its whole cell is the target.
+- **No results:** replaces the table. Names the likely reason and the active filters, offers ± 7 days where that can help, and a reset.
 - **Load factor mark:** 9px triangle, up for high and down for low, none for normal.
-- **Similar flights drawer:** panel on the right with criteria, window, two deviation cards and a table.
+- **Similar flights drawer:** panel on the right with criteria, window, two deviation cards and a table. Each card has a distribution.
+- **Distribution:** gray columns for the similar flights, one accent line with a dot for this flight, and a sentence with its rank. At most 12 bins of a round width.
+- **Targets:** at least 24px with a mouse. Slider handles and sort buttons grow to 44px on touch. Slider handles look 18px, the target around them is larger.
+- **Skip link:** first tab stop, visible only with focus, jumps to the results.
 
 ## Do's and Don'ts
 

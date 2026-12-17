@@ -13,12 +13,13 @@ import {
   Text,
 } from '@mantine/core'
 import { IconAlertTriangle } from '@tabler/icons-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { SimilarBy, SimilarFlights } from '../api/client'
 import { useSimilarFlights } from '../hooks/useSimilarFlights'
 import { formatDate, formatNumber, formatPercent, formatSigned } from '../utils/format'
 import { loadFactorLevel, type Thresholds } from '../utils/loadFactor'
 import { MAX_WINDOW_DAYS } from '../utils/searchState'
+import { Distribution, DistributionKey } from './Distribution'
 import tableClasses from './FlightTable.module.css'
 import loadFactorClasses from './LoadFactor.module.css'
 import { LoadFactorMark } from './LoadFactorMark'
@@ -139,6 +140,9 @@ export function SimilarFlightsDrawer({ flightId, onClose, thresholds }: Props) {
   )
 }
 
+/** Rounded like the table, so equal percentages on screen also count as equal. */
+const toPercent = (ratio: number) => Math.round(ratio * 1000) / 10
+
 function Comparison({ data, thresholds }: { data: SimilarFlights; thresholds: Thresholds }) {
   const { flight, group, deviation, items } = data
   // The group has an average exactly when it has flights.
@@ -152,21 +156,35 @@ function Comparison({ data, thresholds }: { data: SimilarFlights; thresholds: Th
 
   return (
     <Stack>
-      <SimpleGrid cols={2}>
+      <SimpleGrid cols={{ base: 1, xs: 2 }}>
         <Deviation
           label="Passengers"
           value={String(flight.total)}
           difference={formatSigned(deviation.total)}
           average={group.avg_passengers.toFixed(1)}
-        />
+        >
+          <Distribution
+            values={items.map((item) => item.total)}
+            current={flight.total}
+            aboveAverage={deviation.total > 0}
+          />
+        </Deviation>
         <Deviation
           label="Load factor"
           value={formatPercent(flight.load_factor)}
           // A difference between two percentages is in points: 80% to 84% is +4 points, not +4%.
           difference={`${formatSigned(deviation.load_factor * 100)} points`}
           average={formatPercent(group.load_factor)}
-        />
+        >
+          <Distribution
+            values={items.map((item) => toPercent(item.load_factor))}
+            current={toPercent(flight.load_factor)}
+            aboveAverage={deviation.load_factor > 0}
+            unit="%"
+          />
+        </Deviation>
       </SimpleGrid>
+      <DistributionKey />
       <Text size="sm" c="dimmed">
         {formatNumber(group.total_flights)} similar{' '}
         {group.total_flights === 1 ? 'flight' : 'flights'}
@@ -212,9 +230,10 @@ interface DeviationProps {
   value: string
   difference: string
   average: string
+  children: ReactNode
 }
 
-function Deviation({ label, value, difference, average }: DeviationProps) {
+function Deviation({ label, value, difference, average, children }: DeviationProps) {
   return (
     <Paper withBorder radius="md" p="sm" role="group" aria-label={label}>
       <Text size="sm" c="dimmed">
@@ -231,6 +250,7 @@ function Deviation({ label, value, difference, average }: DeviationProps) {
       <Text size="xs" c="dimmed">
         average of similar flights: {average}
       </Text>
+      {children}
     </Paper>
   )
 }

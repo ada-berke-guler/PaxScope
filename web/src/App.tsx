@@ -1,4 +1,5 @@
 import { Badge, Container, Group, Stack, Text, Title, Tooltip } from '@mantine/core'
+import { SkipLink } from './components/SkipLink'
 import { useMeta } from './hooks/useMeta'
 import { FlightsPage } from './pages/FlightsPage'
 import { formatDate } from './utils/format'
@@ -9,6 +10,7 @@ export function App() {
 
   return (
     <Container size="xl" py="lg">
+      <SkipLink />
       <Stack>
         <Group justify="space-between" align="flex-end" component="header">
           <div>

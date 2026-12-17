@@ -40,25 +40,37 @@
   display: block;
 }
 
+/* The whole cell opens the similar flights, not only the small text. */
+.flights td:has(.flight) {
+  position: relative;
+}
+
+.flight {
+  text-align: left;
+}
+
+.flight::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* Says that the flight number opens a comparison. */
+.compare {
+  margin-left: 6px;
+  vertical-align: -2px;
+  opacity: 0.6;
+}
+
+.flights tr:hover .compare,
+.flight:focus-visible .compare {
+  opacity: 1;
+}
+
 @media (max-width: 47.99em) {
   .flights th,
   .flights td {
     padding-inline: 8px;
-  }
-
-  /* The whole cell opens the similar flights, not only the small text. */
-  .flights td:has(.flight) {
-    position: relative;
-  }
-
-  .flight {
-    text-align: left;
-  }
-
-  .flight::after {
-    content: '';
-    position: absolute;
-    inset: 0;
   }
 
   .sortIcon[data-inactive] {
@@ -73,6 +85,7 @@
     padding-inline: 5px;
   }
 
+  .compare,
   .weekday {
     display: none;
   }
@@ -82,11 +95,18 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  min-height: 24px;
   font-weight: 600;
   border-radius: var(--mantine-radius-sm);
 
   @mixin hover {
     color: var(--mantine-primary-color-light-color);
+  }
+}
+
+@media (pointer: coarse) {
+  .sortButton {
+    min-height: 44px;
   }
 }
 

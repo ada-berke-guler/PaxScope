@@ -1,0 +1,71 @@
+.plot {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 56px;
+  /* Room for the dot of the marker */
+  padding-top: 10px;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.bin {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 100%;
+  min-width: 0;
+}
+
+/* Neutral on purpose: blue and orange mean load factor. 3:1 contrast in both themes. */
+.bar {
+  width: calc(100% - 2px);
+  max-width: 24px;
+  border-radius: 3px 3px 0 0;
+  background-color: light-dark(#868e96, #868686);
+}
+
+.bin:hover .bar {
+  background-color: light-dark(#5c656e, #a6a6a6);
+}
+
+.marker {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  margin-left: -1px;
+  background-color: var(--mantine-primary-color-filled);
+  box-shadow: 0 0 0 2px var(--mantine-color-body);
+  pointer-events: none;
+}
+
+.marker::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: inherit;
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+.key {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 2px;
+  background-color: light-dark(#868e96, #868686);
+}
+
+.key[data-current] {
+  border-radius: 50%;
+  background-color: var(--mantine-primary-color-filled);
+}

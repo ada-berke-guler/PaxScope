@@ -1,0 +1,16 @@
+/* Only visible while it has the keyboard focus. */
+.link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 300;
+  padding: 8px 16px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-default);
+  background-color: var(--mantine-color-body);
+  box-shadow: var(--mantine-shadow-md);
+}
+
+.link:not(:focus) {
+  transform: translateY(-200%);
+}

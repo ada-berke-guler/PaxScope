@@ -50,6 +50,10 @@ function withCurrent(options: ComboboxItem[], value: string | null | undefined):
   return [...options, { value, label: value }]
 }
 
+/** A flight never lands where it took off, so the airport of the other field cannot be picked. */
+const without = (options: ComboboxItem[], taken: string | null | undefined) =>
+  options.map((o) => (o.value === taken ? { ...o, disabled: true } : o))
+
 // The slider works in percent, the API and the URL in 0 to 1.
 const toPercent = (ratio: number | null | undefined) =>
   ratio == null ? undefined : Math.round(ratio * 100)
@@ -148,8 +152,14 @@ export function FlightFilters({ meta, filters, onChange, canReset, onReset }: Pr
             value={filters.flight_no ?? undefined}
             onChange={(flight_no) => onChange({ flight_no })}
           />
-          <Select {...select('dep', 'Departure', airports)} filter={airportSearch} />
-          <Select {...select('arr', 'Arrival', airports)} filter={airportSearch} />
+          <Select
+            {...select('dep', 'Departure', without(airports, filters.arr))}
+            filter={airportSearch}
+          />
+          <Select
+            {...select('arr', 'Arrival', without(airports, filters.dep))}
+            filter={airportSearch}
+          />
           <Select {...select('aircraft', 'Aircraft', aircraft)} />
           <Button
             variant="default"

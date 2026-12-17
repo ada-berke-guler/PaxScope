@@ -1,11 +1,18 @@
-import { createTheme, MantineProvider, type CSSVariablesResolver } from '@mantine/core'
+import { createTheme, MantineProvider, RangeSlider, type CSSVariablesResolver } from '@mantine/core'
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { BrowserRouter } from 'react-router'
+import sliderClasses from './Slider.module.css'
 
 const theme = createTheme({
   primaryColor: 'cyan',
   primaryShade: { light: 9, dark: 6 },
+  components: {
+    RangeSlider: RangeSlider.extend({
+      defaultProps: { thumbSize: 18 },
+      classNames: { thumb: sliderClasses.thumb },
+    }),
+  },
 })
 
 /** The default muted and placeholder colors of Mantine are below the 4.5:1 contrast of WCAG AA. */
