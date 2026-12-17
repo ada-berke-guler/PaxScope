@@ -21,11 +21,11 @@
   fill: white;
 }
 
-.markBars {
+.markShapes {
   fill: #0a4753;
 }
 
 .simulated {
-  background-color: #ffe8cc;
-  color: #7a2a06;
+  background-color: white;
+  color: #0a4753;
 }

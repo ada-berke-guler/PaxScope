@@ -57,6 +57,6 @@ Flight-level data whose totals match the official monthly Eurostat figures exact
 
 ## Accessibility & Inclusion
 
-- Load factor levels use blue and orange plus a triangle mark, so they work with color blindness.
+- Load factor levels use blue and yellow plus a triangle mark, so they work with color blindness.
 - Everything can be done with the keyboard.
 - Open decision: WCAG 2.2 AA as the formal target.
