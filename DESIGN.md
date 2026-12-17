@@ -6,9 +6,10 @@ colors:
   accent-dark: "#3bc9db"
   load-high: "#1971c2"
   load-high-dark: "#338ced"
-  load-low: "#1f2b30"
-  load-low-tint: "#ffc800"
-  load-low-dark: "#fcc419"
+  load-low: "#c2255c"
+  load-low-dark: "#f06595"
+  strip: "#0e6374"
+  strip-dark: "#15495a"
   surface: "#ffffff"
   surface-dark: "#1f2b30"
   page: "#eef3f4"
@@ -47,11 +48,11 @@ A quiet working tool on Mantine 9. A dark petrol header names the product, white
 
 - **Accent** (cyan 9, dark: cyan 6): links, sliders, the active page. Dark mode links use the lighter #3bc9db.
 - **High load factor** (#1971c2, dark #338ced): mark, with a 14% tint on the load factor cell (dark 24%).
-- **Low load factor** (yellow): #1f2b30 mark on a 28% #ffc800 tint, dark theme #fcc419 mark on a 10% tint. No darker yellow, it turns brown.
+- **Low load factor** (rose, #c2255c, dark #f06595): mark, with a 15% tint on the load factor cell (dark 22%). Orange, coral and yellow were tried and turn brown or clash with the petrol.
 - **Header** (#0a4753, dark #0b3038): only the band at the top.
 - **Muted text** (#5c656e, dark #a5b1b5): labels, notes and hints.
 
-**The Two Signals Rule.** Blue and yellow mean load factor and nothing else. The "Simulated" badge is petrol on white, like the logo.
+**The Two Signals Rule.** Blue and rose mean load factor and nothing else. The "Simulated" badge is petrol on white, like the logo.
 
 **The Readable Gray Rule.** All text, placeholders included, has at least 4.5:1 contrast in both themes. The Mantine defaults do not, so `AppProviders.tsx` overrides them.
 
@@ -75,7 +76,7 @@ Panels use the Mantine `md` radius, controls the default radius, legend swatches
 
 - **Logo:** three rising columns and a plane that climbs above them with a clear gap. Petrol on white in the header, white on cyan 9 as the favicon.
 - **Filter panel:** bordered panel with 7 fields and 2 range sliders. Reset is next to "More filters" and only there when something is set. Sliders at "Any" are gray. On phones it starts closed, and its button names the active filters. Sliders search on release, the flight number 400 ms after typing.
-- **Summary strip:** one panel with four cells, divided by thin lines. Muted label, big figure, muted note. In the fixed layout the figure (24px) stands to the right of label and note. Old values fade to 55% while new ones load.
+- **Summary strip:** petrol, one step lighter than the header (#0e6374, dark #15495a), four cells divided by thin lines, white figures and #d3e8ec labels. Muted label, big figure, muted note. In the fixed layout the figure (30px) stands to the right of label and note. Old values fade to 55% while new ones load.
 - **Flight table:** sort button in every header, sticky header, row hover, numbers aligned right, load factor cell tinted by level. The aircraft name stands next to its code from 1200px, below that it is a tooltip. The flight number, with a small chart icon, opens the similar flights. Its whole cell is the target.
 - **No results:** replaces the table. Names the likely reason and the active filters, offers ± 7 days where that can help, and a reset.
 - **Load factor mark:** 9px triangle, up for high and down for low, none for normal.

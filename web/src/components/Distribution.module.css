@@ -17,7 +17,7 @@
   min-width: 0;
 }
 
-/* Neutral on purpose: blue and yellow mean load factor. 3:1 contrast in both themes. */
+/* Neutral on purpose: blue and rose mean load factor. 3:1 contrast in both themes. */
 .bar {
   width: calc(100% - 2px);
   max-width: 24px;

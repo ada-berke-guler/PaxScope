@@ -1,11 +1,10 @@
-/* Blue and yellow stay apart for all common types of color blindness (red and green do not). */
+/* Blue and rose stay apart for all common types of color blindness (red and green do not). */
 .mark[data-level='high'] {
   color: light-dark(#1971c2, #338ced);
 }
 
-/* A yellow that is dark enough for white looks brown, so the light theme uses black on yellow. */
 .mark[data-level='low'] {
-  color: light-dark(#1f2b30, #fcc419);
+  color: light-dark(#c2255c, #f06595);
 }
 
 .cell[data-level='high'],
@@ -15,7 +14,7 @@
 
 .cell[data-level='low'],
 .swatch[data-level='low'] {
-  --tint: light-dark(rgb(255 200 0 / 28%), rgb(252 196 25 / 10%));
+  --tint: light-dark(rgb(214 51 108 / 15%), rgb(240 101 149 / 22%));
 }
 
 .cell {
