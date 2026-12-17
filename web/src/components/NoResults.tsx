@@ -29,6 +29,8 @@ export function NoResults({ filters, dateRange, onChange, onReset }: Props) {
           <Group justify="center" mt="xs">
             {canWidenDates && (
               <Button
+                // White on the bright cyan of dark mode is hard to read.
+                style={{ '--button-color': 'light-dark(white, black)' }}
                 leftSection={<IconCalendarPlus size={16} />}
                 onClick={() => onChange({ window_days: MAX_WINDOW_DAYS })}
               >

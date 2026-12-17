@@ -1,5 +1,7 @@
+import '@fontsource-variable/hanken-grotesk'
 import '@mantine/core/styles.css'
 import '@mantine/dates/styles.css'
+import './global.css'
 
 import { QueryClient } from '@tanstack/react-query'
 import { StrictMode } from 'react'

@@ -40,6 +40,20 @@
   display: block;
 }
 
+/* Nobody knows every type code by heart. Narrower screens get the name as a tooltip. */
+.aircraftName {
+  display: none;
+  margin-left: 8px;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+}
+
+@media (min-width: 75em) {
+  .aircraftName {
+    display: inline;
+  }
+}
+
 /* The whole cell opens the similar flights, not only the small text. */
 .flights td:has(.flight) {
   position: relative;
@@ -70,10 +84,16 @@
 @media (max-width: 47.99em) {
   .flights th,
   .flights td {
-    padding-inline: 8px;
+    padding-inline: 6px;
   }
 
   .sortIcon[data-inactive] {
+    display: none;
+  }
+}
+
+@media (max-width: 24.99em) {
+  .weekday {
     display: none;
   }
 }
@@ -85,8 +105,7 @@
     padding-inline: 5px;
   }
 
-  .compare,
-  .weekday {
+  .compare {
     display: none;
   }
 }

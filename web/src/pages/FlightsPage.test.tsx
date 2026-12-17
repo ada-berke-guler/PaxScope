@@ -73,7 +73,7 @@ beforeEach(() => {
           '/flights/summary': group(),
           '/meta': {
             carriers: [],
-            aircraft: [],
+            aircraft: [{ type_code: '738', name: 'Boeing 737-800', seats: 189 }],
             airports: ['AYT', 'DUS'].map((iata) => ({
               iata,
               name: iata,
@@ -208,6 +208,20 @@ describe('without results', () => {
     await user.click(await screen.findByRole('button', { name: 'Reset filters' }))
     expect(window.location.search).toBe('')
   })
+})
+
+it('explains the aircraft codes', async () => {
+  open('?flight=1')
+  expect(await screen.findAllByText('Boeing 737-800')).toHaveLength(2)
+  expect(await screen.findByText(/Aurelia Air, Boeing 737-800 with 200 seats/)).toBeTruthy()
+})
+
+it('resets from the filter panel and keeps the keyboard focus there', async () => {
+  const user = open('?dep=DUS')
+  await user.click(await screen.findByRole('button', { name: 'Reset' }))
+  expect(window.location.search).toBe('')
+  expect(screen.queryByRole('button', { name: 'Reset' })).toBeNull()
+  expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Filters' }))
 })
 
 it('announces the number of results', async () => {

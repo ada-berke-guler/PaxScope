@@ -1,5 +1,6 @@
 import { Group, Input, RangeSlider, Text } from '@mantine/core'
 import { useState } from 'react'
+import classes from './RangeFilter.module.css'
 
 interface Props {
   label: string
@@ -18,8 +19,9 @@ export function RangeFilter({ label, max, step, low, high, format, onChange }: P
   const [dragged, setDragged] = useState<[number, number] | null>(null)
   const [from, to] = dragged ?? [Math.min(low ?? 0, max), Math.min(high ?? max, max)]
 
+  const idle = from === 0 && to === max
   let text = `${format(from)} to ${format(to)}`
-  if (from === 0 && to === max) text = 'Any'
+  if (idle) text = 'Any'
   else if (to === max) text = `${format(from)} or more`
   else if (from === 0) text = `Up to ${format(to)}`
 
@@ -33,6 +35,8 @@ export function RangeFilter({ label, max, step, low, high, format, onChange }: P
       </Group>
       <RangeSlider
         mx={8}
+        // The theme already sets classes for the thumb, so this one goes on the root.
+        className={idle ? classes.idle : undefined}
         size="sm"
         max={max}
         step={step}

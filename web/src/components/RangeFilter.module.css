@@ -1,0 +1,8 @@
+/* A slider at "Any" filters nothing, so it does not wear the color of an active one. */
+.idle {
+  --slider-color: light-dark(#868e96, #868686);
+}
+
+.idle :global(.mantine-RangeSlider-bar) {
+  background-color: light-dark(var(--mantine-color-gray-4), var(--mantine-color-dark-4));
+}

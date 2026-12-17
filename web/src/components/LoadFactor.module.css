@@ -9,12 +9,16 @@
 
 .cell[data-level='high'],
 .swatch[data-level='high'] {
-  background-color: light-dark(rgb(25 113 194 / 14%), rgb(51 140 237 / 24%));
+  --tint: light-dark(rgb(25 113 194 / 14%), rgb(51 140 237 / 24%));
 }
 
 .cell[data-level='low'],
 .swatch[data-level='low'] {
-  background-color: light-dark(rgb(217 72 15 / 16%), rgb(231 102 36 / 26%));
+  --tint: light-dark(rgb(217 72 15 / 16%), rgb(231 102 36 / 26%));
+}
+
+.cell {
+  background-color: var(--tint);
 }
 
 .swatch {
@@ -22,7 +26,10 @@
   align-items: center;
   gap: 6px;
   padding: 2px 8px;
+  /* The same tint on the same panel color as in the table. */
+  background: linear-gradient(var(--tint, transparent) 0 0) var(--mantine-color-body);
   border: 1px solid var(--mantine-color-default-border);
+  color: var(--mantine-color-text);
   border-radius: var(--mantine-radius-sm);
   font-size: var(--mantine-font-size-sm);
 }

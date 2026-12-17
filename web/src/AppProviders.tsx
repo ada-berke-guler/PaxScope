@@ -4,7 +4,27 @@ import type { ReactNode } from 'react'
 import { BrowserRouter } from 'react-router'
 import sliderClasses from './Slider.module.css'
 
+const FONT =
+  "'Hanken Grotesk Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+
 const theme = createTheme({
+  fontFamily: FONT,
+  headings: { fontFamily: FONT },
+  colors: {
+    // The grays of dark mode with a hint of the petrol of the header. 7 is panels, 8 the page.
+    dark: [
+      '#d3dadc',
+      '#b9c3c6',
+      '#94a1a5',
+      '#6b7a80',
+      '#3d4d53',
+      '#324147',
+      '#273439',
+      '#1f2b30',
+      '#162024',
+      '#0f171a',
+    ],
+  },
   primaryColor: 'cyan',
   primaryShade: { light: 9, dark: 6 },
   components: {
@@ -19,7 +39,7 @@ const theme = createTheme({
 const cssVariablesResolver: CSSVariablesResolver = () => ({
   variables: {},
   light: { '--mantine-color-dimmed': '#5c656e', '--mantine-color-placeholder': '#6c757d' },
-  dark: { '--mantine-color-dimmed': '#a6a6a6', '--mantine-color-placeholder': '#999999' },
+  dark: { '--mantine-color-dimmed': '#a5b1b5', '--mantine-color-placeholder': '#9aa7ab' },
 })
 
 interface Props {

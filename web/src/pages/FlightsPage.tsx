@@ -1,6 +1,16 @@
-import { Alert, Button, Group, Pagination, Paper, Stack, Text, VisuallyHidden } from '@mantine/core'
+import {
+  Alert,
+  Button,
+  Group,
+  Pagination,
+  Paper,
+  Stack,
+  Text,
+  Title,
+  VisuallyHidden,
+} from '@mantine/core'
 import { IconAlertTriangle, IconDownload } from '@tabler/icons-react'
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { FlightFilters } from '../components/FlightFilters'
 import { FlightTable } from '../components/FlightTable'
 import { LoadFactorLegend } from '../components/LoadFactorLegend'
@@ -23,6 +33,10 @@ export function FlightsPage() {
     useFilters()
   const [thresholds, setThresholds] = useThresholds()
   const { data: meta } = useMeta()
+  const aircraftNames = useMemo(
+    () => new Map(meta?.aircraft.map((a) => [a.type_code, a.name])),
+    [meta],
+  )
   const summary = useFlightSummary(filters)
   const flights = useFlights({
     ...filters,
@@ -64,6 +78,23 @@ export function FlightsPage() {
       />
       <VisuallyHidden role="status">{announcement}</VisuallyHidden>
       <Stack component="section" id={RESULTS_ID} tabIndex={-1} aria-label="Results">
+        <Group justify="space-between" mt="xs">
+          <Title order={2} size="h4">
+            Flights
+          </Title>
+          {/* A plain link: the browser streams the file to disk, however large it is. */}
+          {data && data.total > 0 && !flights.error && (
+            <Button
+              component="a"
+              href={csvExportUrl(filters, sort)}
+              variant="default"
+              size="xs"
+              leftSection={<IconDownload size={14} />}
+            >
+              Export CSV
+            </Button>
+          )}
+        </Group>
         {flights.error ? (
           <Alert color="red" icon={<IconAlertTriangle />} title="Could not load the flights">
             <Stack align="flex-start" gap="sm">
@@ -88,24 +119,12 @@ export function FlightsPage() {
           <>
             <Group justify="space-between">
               <LoadFactorLegend thresholds={thresholds} onChange={setThresholds} />
-              {/* A plain link: the browser streams the file to disk, however large it is. */}
-              {data && data.total > 0 && (
-                <Button
-                  component="a"
-                  href={csvExportUrl(filters, sort)}
-                  variant="default"
-                  size="xs"
-                  leftSection={<IconDownload size={14} />}
-                >
-                  Export CSV
-                </Button>
+              {data?.total !== 0 && (
+                <Text size="sm" c="dimmed">
+                  Select a flight number to compare the flight with similar ones.
+                </Text>
               )}
             </Group>
-            {data?.total !== 0 && (
-              <Text size="sm" c="dimmed">
-                Select a flight number to compare the flight with similar ones.
-              </Text>
-            )}
             <Paper withBorder radius="md">
               {data?.total === 0 ? (
                 <NoResults
@@ -128,6 +147,7 @@ export function FlightsPage() {
                   sort={sort}
                   onSortChange={setSort}
                   thresholds={thresholds}
+                  aircraftNames={aircraftNames}
                   onSelect={setFlight}
                 />
               )}
@@ -157,6 +177,7 @@ export function FlightsPage() {
         flightId={flight}
         onClose={() => setFlight(undefined)}
         thresholds={thresholds}
+        aircraftNames={aircraftNames}
       />
     </Stack>
   )

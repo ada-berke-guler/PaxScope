@@ -1,0 +1,26 @@
+/* The gaps show the background, which draws the lines between the cells. */
+.strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  background-color: var(--mantine-color-default-border);
+}
+
+.cell {
+  padding: 12px;
+  background-color: var(--mantine-color-body);
+}
+
+/* 48em and 62em are the "sm" and "md" breakpoints of Mantine. */
+@media (min-width: 48em) {
+  .cell {
+    padding: 16px;
+  }
+}
+
+@media (min-width: 62em) {
+  .strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

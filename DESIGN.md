@@ -9,14 +9,18 @@ colors:
   load-low: "#d9480f"
   load-low-dark: "#e76624"
   surface: "#ffffff"
-  surface-dark: "#242424"
+  surface-dark: "#1f2b30"
+  page: "#eef3f4"
+  page-dark: "#162024"
+  header: "#0a4753"
+  header-dark: "#0b3038"
   text-muted: "#5c656e"
-  text-muted-dark: "#a6a6a6"
+  text-muted-dark: "#a5b1b5"
   field-border: "#ced4da"
-  field-border-dark: "#424242"
+  field-border-dark: "#3d4d53"
 typography:
   headline:
-    fontFamily: "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif"
+    fontFamily: "Hanken Grotesk Variable, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif"
     fontWeight: 700
   figure:
     fontSize: "28px"
@@ -36,14 +40,15 @@ Recorded from the code on 2026-12-17. It describes what exists.
 
 ## Overview
 
-A quiet working tool on the default Mantine 9 look: white or dark gray surfaces, thin borders, one cyan accent. Color is kept for load factor, the one value that needs judging. Light and dark follow the system setting.
+A quiet working tool on Mantine 9. A dark petrol header names the product, white panels with thin borders lie on a pale blue-gray page, and there is one cyan accent. Dark mode uses grays with a hint of the same petrol. Color is kept for load factor, the one value that needs judging. Light and dark follow the system setting.
 
 ## Colors
 
 - **Accent** (cyan 9, dark: cyan 6): links, sliders, the active page. Dark mode links use the lighter #3bc9db.
 - **High load factor** (#1971c2, dark #338ced): mark, with a 14% tint on the load factor cell (dark 24%).
 - **Low load factor** (#d9480f, dark #e76624): mark, with a 16% tint on the load factor cell (dark 26%).
-- **Muted text** (#5c656e, dark #a6a6a6): labels, notes and hints.
+- **Header** (#0a4753, dark #0b3038): only the band at the top.
+- **Muted text** (#5c656e, dark #a5b1b5): labels, notes and hints.
 
 **The Two Signals Rule.** Blue and orange in the table mean load factor and nothing else. The orange "Simulated" badge in the header is the one exception today.
 
@@ -51,11 +56,11 @@ A quiet working tool on the default Mantine 9 look: white or dark gray surfaces,
 
 ## Typography
 
-The system font at all sizes. Numbers in tables use `tabular-nums`. Big figures are 28px, 22px on phones.
+Hanken Grotesk at all sizes, served from the app itself. The title is an h1, Filters and Flights are h2 headings (Mantine size h4). Numbers in tables use `tabular-nums`. Big figures are 28px, 22px on phones.
 
 ## Layout
 
-One centered column (Mantine container `xl`, 1288px of content) with 16px gaps, in this order: header, filters, summary, legend and export, table, paging. Filters use 4 columns, 2 on small screens and 1 on phones. The table shows 12 columns from 768px and scrolls sideways where 960px do not fit. Phones get 4 columns (flight with route, date, total, load factor) and never scroll sideways.
+One centered column (Mantine container `xl`, 1288px of content) with 16px gaps, in this order: filters, summary, Flights heading with export, legend, table, paging. The header band spans the full width. Filters use two rows from 1200px, four rows below that and 1 column on phones. The table shows 12 columns from 768px and scrolls sideways where 960px do not fit. Phones get 4 columns (flight with route, date, total, load factor) and never scroll sideways.
 
 ## Elevation & Depth
 
@@ -67,9 +72,9 @@ Panels use the Mantine `md` radius, controls the default radius, legend swatches
 
 ## Components
 
-- **Filter panel:** bordered panel with 7 fields, 2 range sliders and Reset. On phones it starts closed, and its button names the active filters. Sliders search on release, the flight number 400 ms after typing.
-- **Summary card:** muted label, big figure, muted note. Old values fade to 55% while new ones load.
-- **Flight table:** sort button in every header, sticky header, row hover, numbers aligned right, load factor cell tinted by level. The flight number, with a small chart icon, opens the similar flights. Its whole cell is the target.
+- **Filter panel:** bordered panel with 7 fields and 2 range sliders. Reset is in the heading row and only there when something is set. Sliders at "Any" are gray. On phones it starts closed, and its button names the active filters. Sliders search on release, the flight number 400 ms after typing.
+- **Summary strip:** one panel with four cells, divided by thin lines. Muted label, big figure, muted note. Old values fade to 55% while new ones load.
+- **Flight table:** sort button in every header, sticky header, row hover, numbers aligned right, load factor cell tinted by level. The aircraft name stands next to its code from 1200px, below that it is a tooltip. The flight number, with a small chart icon, opens the similar flights. Its whole cell is the target.
 - **No results:** replaces the table. Names the likely reason and the active filters, offers ± 7 days where that can help, and a reset.
 - **Load factor mark:** 9px triangle, up for high and down for low, none for normal.
 - **Similar flights drawer:** panel on the right with criteria, window, two deviation cards and a table. Each card has a distribution.

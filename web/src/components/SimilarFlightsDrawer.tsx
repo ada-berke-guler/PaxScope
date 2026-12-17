@@ -29,6 +29,8 @@ interface Props {
   flightId: number | undefined
   onClose: () => void
   thresholds: Thresholds
+  /** Type code -> full name, empty while loading */
+  aircraftNames: ReadonlyMap<string, string>
 }
 
 const CRITERIA: { value: SimilarBy; label: string }[] = [
@@ -43,7 +45,7 @@ const CRITERIA_HELP: Record<SimilarBy, string> = {
 }
 
 /** Flights like the selected one, and how far it is from their average (A4). */
-export function SimilarFlightsDrawer({ flightId, onClose, thresholds }: Props) {
+export function SimilarFlightsDrawer({ flightId, onClose, thresholds, aircraftNames }: Props) {
   const [by, setBy] = useState<SimilarBy>('route')
   const [windowDays, setWindowDays] = useState(MAX_WINDOW_DAYS)
 
@@ -70,8 +72,9 @@ export function SimilarFlightsDrawer({ flightId, onClose, thresholds }: Props) {
               {data.flight.carrier} {data.flight.flight_no}, {data.flight.dep} to {data.flight.arr}
             </Text>
             <Text size="sm" c="dimmed">
-              {formatDate(data.flight.date)}, {data.flight.carrier_name}, {data.flight.aircraft}{' '}
-              with {data.flight.seats} seats
+              {formatDate(data.flight.date)}, {data.flight.carrier_name},{' '}
+              {aircraftNames.get(data.flight.aircraft) ?? data.flight.aircraft} with{' '}
+              {data.flight.seats} seats
             </Text>
             {/* The table shows these columns on wider screens. */}
             <Text size="sm" c="dimmed" hiddenFrom="sm">
@@ -130,7 +133,7 @@ export function SimilarFlightsDrawer({ flightId, onClose, thresholds }: Props) {
             className={similar.isPlaceholderData ? tableClasses.updating : undefined}
             aria-busy={similar.isPlaceholderData}
           >
-            <Comparison data={data} thresholds={thresholds} />
+            <Comparison data={data} thresholds={thresholds} aircraftNames={aircraftNames} />
           </div>
         ) : (
           <Skeleton height={240} />
@@ -143,7 +146,11 @@ export function SimilarFlightsDrawer({ flightId, onClose, thresholds }: Props) {
 /** Rounded like the table, so equal percentages on screen also count as equal. */
 const toPercent = (ratio: number) => Math.round(ratio * 1000) / 10
 
-function Comparison({ data, thresholds }: { data: SimilarFlights; thresholds: Thresholds }) {
+function Comparison({
+  data,
+  thresholds,
+  aircraftNames,
+}: { data: SimilarFlights } & Pick<Props, 'thresholds' | 'aircraftNames'>) {
   const { flight, group, deviation, items } = data
   // The group has an average exactly when it has flights.
   if (!deviation || group.avg_passengers === null || group.load_factor === null) {
@@ -208,7 +215,9 @@ function Comparison({ data, thresholds }: { data: SimilarFlights; thresholds: Th
                 <Table.Td>
                   {item.carrier} {item.flight_no}
                 </Table.Td>
-                <Table.Td visibleFrom="xs">{item.aircraft}</Table.Td>
+                <Table.Td visibleFrom="xs" title={aircraftNames.get(item.aircraft)}>
+                  {item.aircraft}
+                </Table.Td>
                 <Table.Td ta="right">{item.total}</Table.Td>
                 <Table.Td ta="right" className={loadFactorClasses.cell} data-level={level}>
                   <span className={tableClasses.loadFactor}>

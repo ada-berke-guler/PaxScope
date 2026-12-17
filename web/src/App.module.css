@@ -1,0 +1,31 @@
+.header {
+  padding-block: 16px;
+  background-color: light-dark(#0a4753, #0b3038);
+  color: white;
+}
+
+/* The focus ring of the theme is too dark for this background. */
+.header :focus-visible {
+  outline-color: white;
+}
+
+.tagline {
+  color: #c3dde2;
+}
+
+.mark {
+  flex-shrink: 0;
+}
+
+.markTile {
+  fill: white;
+}
+
+.markBars {
+  fill: #0a4753;
+}
+
+.simulated {
+  background-color: #ffe8cc;
+  color: #7a2a06;
+}

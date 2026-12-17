@@ -24,6 +24,8 @@ interface Props {
   onSortChange: (sort: Sort) => void
   /** Load factors are colored by these limits (U4) */
   thresholds: Thresholds
+  /** Type code -> full name, empty while loading */
+  aircraftNames: ReadonlyMap<string, string>
   /** A flight number was clicked (A4) */
   onSelect: (flightId: number) => void
 }
@@ -83,7 +85,20 @@ const columns = [
       )
     },
   }),
-  column.accessor('aircraft', { id: id('aircraft'), header: 'Aircraft', meta: { wideOnly: true } }),
+  column.accessor('aircraft', {
+    id: id('aircraft'),
+    header: 'Aircraft',
+    cell: ({ getValue, table }) => {
+      const name = table.options.meta!.aircraftNames.get(getValue())
+      return (
+        <span title={name}>
+          {getValue()}
+          {name && <span className={classes.aircraftName}>{name}</span>}
+        </span>
+      )
+    },
+    meta: { wideOnly: true },
+  }),
   ...(
     [
       ['male', 'Male'],
@@ -121,6 +136,7 @@ export function FlightTable({
   sort,
   onSortChange,
   thresholds,
+  aircraftNames,
   onSelect,
 }: Props) {
   const sorting: SortingState = [{ id: sort.field, desc: sort.order === 'desc' }]
@@ -129,7 +145,7 @@ export function FlightTable({
   const table = useReactTable({
     data: flights ?? [],
     columns,
-    meta: { thresholds, onSelect },
+    meta: { thresholds, aircraftNames, onSelect },
     getRowId: (flight) => String(flight.id),
     getCoreRowModel: getCoreRowModel(),
     // The server sorts and pages 150,000 flights. The table only reports what was clicked.

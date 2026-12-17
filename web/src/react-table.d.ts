@@ -18,6 +18,8 @@ declare module '@tanstack/react-table' {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface TableMeta<TData extends RowData> {
     thresholds: Thresholds
+    /** Type code -> full name, empty while loading */
+    aircraftNames: ReadonlyMap<string, string>
     onSelect: (flightId: number) => void
   }
 }

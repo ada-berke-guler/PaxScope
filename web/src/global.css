@@ -1,0 +1,4 @@
+/* Panels have the body color of Mantine, the page behind them is one step darker. */
+body {
+  background-color: light-dark(#eef3f4, var(--mantine-color-dark-8));
+}

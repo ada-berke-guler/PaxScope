@@ -1,6 +1,7 @@
-import { Paper, SimpleGrid, Skeleton, Text } from '@mantine/core'
+import { Paper, Skeleton, Text } from '@mantine/core'
 import type { FlightSummary } from '../api/client'
 import { formatNumber, formatPercent } from '../utils/format'
+import classes from './SummaryCards.module.css'
 
 interface Props {
   /** undefined while loading */
@@ -32,9 +33,15 @@ const CARDS: { label: string; note: string; value: (s: FlightSummary) => string 
 
 export function SummaryCards({ summary, isUpdating, hasError }: Props) {
   return (
-    <SimpleGrid cols={{ base: 2, md: 4 }} component="section" aria-label="Summary">
+    <Paper
+      withBorder
+      radius="md"
+      component="section"
+      aria-label="Summary"
+      className={classes.strip}
+    >
       {CARDS.map(({ label, note, value }) => (
-        <Paper key={label} withBorder radius="md" p={{ base: 'sm', sm: 'md' }}>
+        <div key={label} className={classes.cell}>
           <Text size="sm" c="dimmed">
             {label}
           </Text>
@@ -48,8 +55,8 @@ export function SummaryCards({ summary, isUpdating, hasError }: Props) {
           <Text size="xs" c="dimmed">
             {note}
           </Text>
-        </Paper>
+        </div>
       ))}
-    </SimpleGrid>
+    </Paper>
   )
 }
