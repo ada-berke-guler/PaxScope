@@ -34,7 +34,7 @@ export function SummaryCards({ summary, isUpdating, hasError }: Props) {
   return (
     <SimpleGrid cols={{ base: 2, md: 4 }} component="section" aria-label="Summary">
       {CARDS.map(({ label, note, value }) => (
-        <Paper key={label} withBorder radius="md" p="md">
+        <Paper key={label} withBorder radius="md" p={{ base: 'sm', sm: 'md' }}>
           <Text size="sm" c="dimmed">
             {label}
           </Text>

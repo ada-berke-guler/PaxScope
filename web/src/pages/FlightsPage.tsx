@@ -114,6 +114,8 @@ export function FlightsPage() {
                 onChange={setPage}
                 total={pageCount}
                 size="sm"
+                // White on the bright cyan of dark mode is hard to read.
+                style={{ '--pagination-active-color': 'light-dark(white, black)' }}
                 getControlProps={(control) => ({ 'aria-label': `${control} page` })}
               />
             </Group>

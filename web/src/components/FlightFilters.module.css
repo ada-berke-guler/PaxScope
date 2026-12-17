@@ -1,0 +1,36 @@
+.toggle {
+  display: none;
+}
+
+/* On a phone the open panel fills the screen and hides the results, so it starts closed.
+   48em is the "sm" breakpoint of Mantine. */
+@media (max-width: 47.99em) {
+  .toggle {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .panel[data-open] {
+    margin-top: var(--mantine-spacing-md);
+  }
+
+  .panel:not([data-open]) {
+    display: none;
+  }
+}
+
+.summary {
+  flex: 1;
+  min-width: 0;
+}
+
+.chevron {
+  flex-shrink: 0;
+}
+
+.toggle[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}

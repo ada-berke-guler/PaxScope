@@ -169,6 +169,15 @@ describe('similar flights', () => {
   })
 })
 
+it('names the active filters on the button that opens the panel', async () => {
+  const user = open('?dep=DUS&max_lf=0.6')
+  const button = screen.getByRole('button', { name: /^Filters \(2\)/ })
+  expect(button.textContent).toContain('from DUS, load factor up to 60%')
+  expect(button.getAttribute('aria-expanded')).toBe('false')
+  await user.click(button)
+  expect(button.getAttribute('aria-expanded')).toBe('true')
+})
+
 it('links to the CSV file of the current search', async () => {
   open('?dep=DUS&sort=total&page=1&flight=1')
   const link = await screen.findByText('Export CSV')

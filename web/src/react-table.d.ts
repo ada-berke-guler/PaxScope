@@ -9,6 +9,10 @@ declare module '@tanstack/react-table' {
     numeric?: boolean
     /** Tooltip on the column header */
     help?: string
+    /** Hidden on phones. The flight cell or the similar flights panel shows the value there. */
+    wideOnly?: boolean
+    /** Color the cell by load factor level */
+    isLoadFactor?: boolean
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars

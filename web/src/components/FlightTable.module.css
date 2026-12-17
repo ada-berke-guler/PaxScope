@@ -10,6 +10,74 @@
   white-space: nowrap;
 }
 
+/* 48em is the "sm" breakpoint of Mantine. Phones get fewer columns, so nothing scrolls sideways.
+   A container that scrolls would also keep the sticky header from following the page, so it
+   only scrolls at the widths where the full table does not fit. */
+.scroll {
+  /* Rounds the corners like "hidden", but does not stop the sticky header. */
+  overflow: clip;
+  border-radius: calc(var(--mantine-radius-md) - 1px);
+}
+
+@media (min-width: 48em) {
+  .flights {
+    min-width: 960px;
+  }
+}
+
+@media (min-width: 48em) and (max-width: 63.99em) {
+  .scroll {
+    overflow-x: auto;
+  }
+}
+
+/* The border of a collapsed table does not move with a sticky header. */
+.flights thead th {
+  box-shadow: inset 0 -1px 0 var(--mantine-color-default-border);
+}
+
+.route {
+  display: block;
+}
+
+@media (max-width: 47.99em) {
+  .flights th,
+  .flights td {
+    padding-inline: 8px;
+  }
+
+  /* The whole cell opens the similar flights, not only the small text. */
+  .flights td:has(.flight) {
+    position: relative;
+  }
+
+  .flight {
+    text-align: left;
+  }
+
+  .flight::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .sortIcon[data-inactive] {
+    display: none;
+  }
+}
+
+/* Small phones, 360px and below */
+@media (max-width: 23.99em) {
+  .flights th,
+  .flights td {
+    padding-inline: 5px;
+  }
+
+  .weekday {
+    display: none;
+  }
+}
+
 .sortButton {
   display: inline-flex;
   align-items: center;

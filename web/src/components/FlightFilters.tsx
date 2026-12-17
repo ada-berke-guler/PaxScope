@@ -4,14 +4,19 @@ import {
   Paper,
   Select,
   SimpleGrid,
+  Text,
+  UnstyledButton,
   type ComboboxItem,
   type OptionsFilter,
 } from '@mantine/core'
 import { DatePickerInput } from '@mantine/dates'
-import { IconFilterOff } from '@tabler/icons-react'
+import { IconChevronDown, IconFilterOff } from '@tabler/icons-react'
+import { useState } from 'react'
 import type { FlightFilters as Filters, Meta } from '../api/client'
+import { filterSummary } from '../utils/filterSummary'
 import { addDays, formatDate } from '../utils/format'
 import { MAX_WINDOW_DAYS } from '../utils/searchState'
+import classes from './FlightFilters.module.css'
 import { FlightNoInput } from './FlightNoInput'
 import { RangeFilter } from './RangeFilter'
 
@@ -67,6 +72,10 @@ export function FlightFilters({ meta, filters, onChange, canReset, onReset }: Pr
   const maxSeats = Math.max(...(meta?.aircraft ?? []).map((a) => a.seats), 250)
   const maxTotal = Math.ceil((maxSeats * 1.1) / 10) * 10
 
+  // Only matters on a phone. On wider screens the panel is always visible.
+  const [opened, setOpened] = useState(false)
+  const active = filterSummary(filters)
+
   const { date } = filters
   const windowDays = filters.window_days ?? 0
   const { min, max } = meta?.date_range ?? {}
@@ -88,73 +97,91 @@ export function FlightFilters({ meta, filters, onChange, canReset, onReset }: Pr
 
   return (
     <Paper withBorder radius="md" p="md" component="section" aria-label="Filters">
-      <SimpleGrid cols={{ base: 1, xs: 2, md: 4 }} verticalSpacing="sm">
-        <DatePickerInput
-          label="Date"
-          placeholder="Any"
-          clearable
-          value={date ?? null}
-          onChange={(value) => onChange({ date: value ?? undefined })}
-          valueFormat="DD MMM YYYY"
-          minDate={min ?? undefined}
-          maxDate={max ?? undefined}
-          defaultDate={date ?? max ?? undefined}
-        />
-        <NumberInput
-          label="± days"
-          description={
-            date && windowDays > 0
-              ? `${formatDate(addDays(date, -windowDays))} to ${formatDate(addDays(date, windowDays))}`
-              : undefined
-          }
-          inputWrapperOrder={['label', 'input', 'description']}
-          disabled={!date}
-          min={0}
-          max={MAX_WINDOW_DAYS}
-          clampBehavior="strict"
-          allowDecimal={false}
-          allowNegative={false}
-          value={windowDays}
-          onChange={(value) => onChange({ window_days: Number(value) })}
-        />
-        <Select {...select('carrier', 'Carrier', carriers)} />
-        <FlightNoInput
-          value={filters.flight_no ?? undefined}
-          onChange={(flight_no) => onChange({ flight_no })}
-        />
-        <Select {...select('dep', 'Departure', airports)} filter={airportSearch} />
-        <Select {...select('arr', 'Arrival', airports)} filter={airportSearch} />
-        <Select {...select('aircraft', 'Aircraft', aircraft)} />
-        <Button
-          variant="default"
-          mt={{ md: 25 }}
-          leftSection={<IconFilterOff size={16} />}
-          disabled={!canReset}
-          onClick={onReset}
-        >
-          Reset
-        </Button>
-      </SimpleGrid>
-      <SimpleGrid cols={{ base: 1, xs: 2 }} mt="md" spacing="xl">
-        <RangeFilter
-          label="Total passengers"
-          max={maxTotal}
-          step={5}
-          low={filters.min_total ?? undefined}
-          high={filters.max_total ?? undefined}
-          format={String}
-          onChange={(min_total, max_total) => onChange({ min_total, max_total })}
-        />
-        <RangeFilter
-          label="Load factor"
-          max={100}
-          step={1}
-          low={toPercent(filters.min_lf)}
-          high={toPercent(filters.max_lf)}
-          format={(value) => `${value}%`}
-          onChange={(low, high) => onChange({ min_lf: toRatio(low), max_lf: toRatio(high) })}
-        />
-      </SimpleGrid>
+      <UnstyledButton
+        className={classes.toggle}
+        aria-expanded={opened}
+        aria-controls="filter-panel"
+        onClick={() => setOpened(!opened)}
+      >
+        <span className={classes.summary}>
+          <Text component="span" display="block" fw={600}>
+            Filters{active.length > 0 && ` (${active.length})`}
+          </Text>
+          <Text component="span" display="block" size="sm" c="dimmed">
+            {active.join(', ') || 'Showing all flights'}
+          </Text>
+        </span>
+        <IconChevronDown size={18} aria-hidden className={classes.chevron} />
+      </UnstyledButton>
+      <div id="filter-panel" className={classes.panel} data-open={opened || undefined}>
+        <SimpleGrid cols={{ base: 1, xs: 2, md: 4 }} verticalSpacing="sm">
+          <DatePickerInput
+            label="Date"
+            placeholder="Any"
+            clearable
+            value={date ?? null}
+            onChange={(value) => onChange({ date: value ?? undefined })}
+            valueFormat="DD MMM YYYY"
+            minDate={min ?? undefined}
+            maxDate={max ?? undefined}
+            defaultDate={date ?? max ?? undefined}
+          />
+          <NumberInput
+            label="± days"
+            description={
+              date && windowDays > 0
+                ? `${formatDate(addDays(date, -windowDays))} to ${formatDate(addDays(date, windowDays))}`
+                : undefined
+            }
+            inputWrapperOrder={['label', 'input', 'description']}
+            disabled={!date}
+            min={0}
+            max={MAX_WINDOW_DAYS}
+            clampBehavior="strict"
+            allowDecimal={false}
+            allowNegative={false}
+            value={windowDays}
+            onChange={(value) => onChange({ window_days: Number(value) })}
+          />
+          <Select {...select('carrier', 'Carrier', carriers)} />
+          <FlightNoInput
+            value={filters.flight_no ?? undefined}
+            onChange={(flight_no) => onChange({ flight_no })}
+          />
+          <Select {...select('dep', 'Departure', airports)} filter={airportSearch} />
+          <Select {...select('arr', 'Arrival', airports)} filter={airportSearch} />
+          <Select {...select('aircraft', 'Aircraft', aircraft)} />
+          <Button
+            variant="default"
+            mt={{ md: 25 }}
+            leftSection={<IconFilterOff size={16} />}
+            disabled={!canReset}
+            onClick={onReset}
+          >
+            Reset
+          </Button>
+        </SimpleGrid>
+        <SimpleGrid cols={{ base: 1, xs: 2 }} mt="md" spacing="xl">
+          <RangeFilter
+            label="Total passengers"
+            max={maxTotal}
+            step={5}
+            low={filters.min_total ?? undefined}
+            high={filters.max_total ?? undefined}
+            format={String}
+            onChange={(min_total, max_total) => onChange({ min_total, max_total })}
+          />
+          <RangeFilter
+            label="Load factor"
+            max={100}
+            step={1}
+            low={toPercent(filters.min_lf)}
+            high={toPercent(filters.max_lf)}
+            format={(value) => `${value}%`}
+            onChange={(low, high) => onChange({ min_lf: toRatio(low), max_lf: toRatio(high) })}
+          />
+        </SimpleGrid>
+      </div>
     </Paper>
   )
 }

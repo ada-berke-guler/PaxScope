@@ -1,4 +1,4 @@
-import { Anchor, Skeleton, Table, Text, Tooltip, UnstyledButton } from '@mantine/core'
+import { Anchor, Box, Skeleton, Table, Text, Tooltip, UnstyledButton } from '@mantine/core'
 import { IconArrowDown, IconArrowUp, IconArrowsSort } from '@tabler/icons-react'
 import {
   createColumnHelper,
@@ -22,7 +22,7 @@ interface Props {
   isUpdating: boolean
   sort: Sort
   onSortChange: (sort: Sort) => void
-  /** Rows are colored by load factor (U4) */
+  /** Load factors are colored by these limits (U4) */
   thresholds: Thresholds
   /** A flight number was clicked (A4) */
   onSelect: (flightId: number) => void
@@ -41,6 +41,7 @@ const columns = [
     id: id('carrier'),
     header: 'Carrier',
     cell: ({ row, getValue }) => <span title={row.original.carrier_name}>{getValue()}</span>,
+    meta: { wideOnly: true },
   }),
   column.accessor('flight_no', {
     id: id('flight_no'),
@@ -51,21 +52,37 @@ const columns = [
         component="button"
         type="button"
         size="sm"
+        className={classes.flight}
         aria-label={`${getValue()}, similar flights to ${flight.carrier} ${getValue()} on ${formatDate(flight.date)}`}
         onClick={() => table.options.meta!.onSelect(flight.id)}
       >
+        <Box component="span" hiddenFrom="sm">
+          {flight.carrier}{' '}
+        </Box>
         {getValue()}
+        {/* Takes the place of the columns a phone has no room for. */}
+        <Text component="span" size="xs" c="dimmed" hiddenFrom="sm" className={classes.route}>
+          {flight.dep} to {flight.arr}
+        </Text>
       </Anchor>
     ),
   }),
-  column.accessor('dep', { id: id('dep'), header: 'Dep' }),
-  column.accessor('arr', { id: id('arr'), header: 'Arr' }),
+  column.accessor('dep', { id: id('dep'), header: 'Dep', meta: { wideOnly: true } }),
+  column.accessor('arr', { id: id('arr'), header: 'Arr', meta: { wideOnly: true } }),
   column.accessor('date', {
     id: id('date'),
     header: 'Date',
-    cell: ({ getValue }) => formatDate(getValue()),
+    cell: ({ getValue }) => {
+      const [weekday, date] = formatDate(getValue()).split(', ')
+      return (
+        <>
+          <span className={classes.weekday}>{weekday}, </span>
+          {date}
+        </>
+      )
+    },
   }),
-  column.accessor('aircraft', { id: id('aircraft'), header: 'Aircraft' }),
+  column.accessor('aircraft', { id: id('aircraft'), header: 'Aircraft', meta: { wideOnly: true } }),
   ...(
     [
       ['male', 'Male'],
@@ -75,7 +92,11 @@ const columns = [
       ['total', 'Total'],
     ] as const
   ).map(([field, header]) =>
-    column.accessor(field, { id: id(field), header, meta: { numeric: true } }),
+    column.accessor(field, {
+      id: id(field),
+      header,
+      meta: { numeric: true, wideOnly: field !== 'total' },
+    }),
   ),
   column.accessor('load_factor', {
     id: id('load_factor'),
@@ -89,7 +110,7 @@ const columns = [
         </span>
       )
     },
-    meta: { numeric: true, help: LOAD_FACTOR_HELP },
+    meta: { numeric: true, help: LOAD_FACTOR_HELP, isLoadFactor: true },
   }),
 ]
 
@@ -123,10 +144,11 @@ export function FlightTable({
   })
 
   return (
-    <Table.ScrollContainer minWidth={960}>
+    <div className={classes.scroll}>
       <Table
-        className={classes.table}
+        className={`${classes.table} ${classes.flights}`}
         verticalSpacing="xs"
+        stickyHeader
         aria-busy={isUpdating || flights === undefined}
       >
         <Table.Thead>
@@ -144,6 +166,7 @@ export function FlightTable({
                 return (
                   <Table.Th
                     key={header.id}
+                    visibleFrom={meta?.wideOnly ? 'sm' : undefined}
                     ta={meta?.numeric ? 'right' : undefined}
                     aria-sort={
                       sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined
@@ -180,8 +203,8 @@ export function FlightTable({
           {flights === undefined &&
             Array.from({ length: SKELETON_ROWS }, (_, row) => (
               <Table.Tr key={row}>
-                {columns.map((_, cell) => (
-                  <Table.Td key={cell}>
+                {columns.map((column, cell) => (
+                  <Table.Td key={cell} visibleFrom={column.meta?.wideOnly ? 'sm' : undefined}>
                     <Skeleton height={20} />
                   </Table.Td>
                 ))}
@@ -197,23 +220,27 @@ export function FlightTable({
             </Table.Tr>
           )}
           {table.getRowModel().rows.map((row) => (
-            <Table.Tr
-              key={row.id}
-              className={loadFactorClasses.row}
-              data-level={loadFactorLevel(row.original.load_factor, thresholds)}
-            >
-              {row.getVisibleCells().map((cell) => (
-                <Table.Td
-                  key={cell.id}
-                  ta={cell.column.columnDef.meta?.numeric ? 'right' : undefined}
-                >
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </Table.Td>
-              ))}
+            <Table.Tr key={row.id}>
+              {row.getVisibleCells().map((cell) => {
+                const { meta } = cell.column.columnDef
+                return (
+                  <Table.Td
+                    key={cell.id}
+                    ta={meta?.numeric ? 'right' : undefined}
+                    visibleFrom={meta?.wideOnly ? 'sm' : undefined}
+                    {...(meta?.isLoadFactor && {
+                      className: loadFactorClasses.cell,
+                      'data-level': loadFactorLevel(row.original.load_factor, thresholds),
+                    })}
+                  >
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </Table.Td>
+                )
+              })}
             </Table.Tr>
           ))}
         </Table.Tbody>
       </Table>
-    </Table.ScrollContainer>
+    </div>
   )
 }

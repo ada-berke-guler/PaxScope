@@ -29,7 +29,14 @@ export function App() {
               w={300}
               events={{ hover: true, focus: true, touch: true }}
             >
-              <Badge variant="light" color="orange" size="lg" tt="none" tabIndex={0}>
+              <Badge
+                variant="light"
+                color="orange"
+                c="light-dark(#9c3206, var(--mantine-color-orange-0))"
+                size="lg"
+                tt="none"
+                tabIndex={0}
+              >
                 Simulated flight-level data
               </Badge>
             </Tooltip>

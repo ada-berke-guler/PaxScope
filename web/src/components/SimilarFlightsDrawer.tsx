@@ -72,6 +72,11 @@ export function SimilarFlightsDrawer({ flightId, onClose, thresholds }: Props) {
               {formatDate(data.flight.date)}, {data.flight.carrier_name}, {data.flight.aircraft}{' '}
               with {data.flight.seats} seats
             </Text>
+            {/* The table shows these columns on wider screens. */}
+            <Text size="sm" c="dimmed" hiddenFrom="sm">
+              {data.flight.male} male, {data.flight.female} female, {data.flight.child} child,{' '}
+              {data.flight.infant} infant
+            </Text>
           </div>
         )}
         <div>
@@ -180,14 +185,14 @@ function Comparison({ data, thresholds }: { data: SimilarFlights; thresholds: Th
           {items.map((item) => {
             const level = loadFactorLevel(item.load_factor, thresholds)
             return (
-              <Table.Tr key={item.id} className={loadFactorClasses.row} data-level={level}>
+              <Table.Tr key={item.id}>
                 <Table.Td>{formatDate(item.date)}</Table.Td>
                 <Table.Td>
                   {item.carrier} {item.flight_no}
                 </Table.Td>
                 <Table.Td visibleFrom="xs">{item.aircraft}</Table.Td>
                 <Table.Td ta="right">{item.total}</Table.Td>
-                <Table.Td ta="right">
+                <Table.Td ta="right" className={loadFactorClasses.cell} data-level={level}>
                   <span className={tableClasses.loadFactor}>
                     <LoadFactorMark level={level} />
                     {formatPercent(item.load_factor)}

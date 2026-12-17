@@ -40,7 +40,7 @@ export function LoadFactorLegend({ thresholds, onChange }: Props) {
         </Popover.Target>
         <Popover.Dropdown>
           <Text size="sm" mb="xs">
-            Color rows below {low}% and from {high}%
+            Color load factors below {low}% and from {high}%
           </Text>
           <RangeSlider
             mx={8}

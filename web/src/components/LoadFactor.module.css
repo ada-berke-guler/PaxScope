@@ -7,14 +7,14 @@
   color: light-dark(#d9480f, #e76624);
 }
 
-.row[data-level='high'],
+.cell[data-level='high'],
 .swatch[data-level='high'] {
-  background-color: light-dark(rgb(25 113 194 / 9%), rgb(51 140 237 / 16%));
+  background-color: light-dark(rgb(25 113 194 / 14%), rgb(51 140 237 / 24%));
 }
 
-.row[data-level='low'],
+.cell[data-level='low'],
 .swatch[data-level='low'] {
-  background-color: light-dark(rgb(217 72 15 / 11%), rgb(231 102 36 / 18%));
+  background-color: light-dark(rgb(217 72 15 / 16%), rgb(231 102 36 / 26%));
 }
 
 .swatch {
