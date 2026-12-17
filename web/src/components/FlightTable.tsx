@@ -7,6 +7,7 @@ import {
   useReactTable,
   type SortingState,
 } from '@tanstack/react-table'
+import { useEffect, useRef, useState } from 'react'
 import type { Flight, SortField } from '../api/client'
 import { formatDate, formatPercent } from '../utils/format'
 import { loadFactorLevel, type Thresholds } from '../utils/loadFactor'
@@ -160,96 +161,124 @@ export function FlightTable({
     },
   })
 
+  // Another page or order starts at its first row, not where the last one was left.
+  const scroll = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (scroll.current) scroll.current.scrollTop = 0
+  }, [flights])
+
+  // Fades the lower edge while there are more rows below it.
+  const [hasMore, setHasMore] = useState(false)
+  useEffect(() => {
+    const element = scroll.current!
+    const update = () =>
+      setHasMore(element.scrollHeight - element.clientHeight - element.scrollTop > 4)
+    const observer = new ResizeObserver(update)
+    observer.observe(element)
+    observer.observe(element.firstElementChild!)
+    element.addEventListener('scroll', update, { passive: true })
+    return () => {
+      observer.disconnect()
+      element.removeEventListener('scroll', update)
+    }
+  }, [])
+
   return (
-    <div className={classes.scroll}>
-      <Table
-        className={`${classes.table} ${classes.flights}`}
-        verticalSpacing="xs"
-        stickyHeader
-        highlightOnHover={Boolean(flights)}
-        aria-busy={isUpdating || flights === undefined}
-      >
-        <Table.Thead>
-          {table.getHeaderGroups().map((group) => (
-            <Table.Tr key={group.id}>
-              {group.headers.map((header) => {
-                const { meta } = header.column.columnDef
-                const sorted = header.column.getIsSorted()
-                const Icon =
-                  sorted === 'asc'
-                    ? IconArrowUp
-                    : sorted === 'desc'
-                      ? IconArrowDown
-                      : IconArrowsSort
-                return (
-                  <Table.Th
-                    key={header.id}
-                    visibleFrom={meta?.wideOnly ? 'sm' : undefined}
-                    ta={meta?.numeric ? 'right' : undefined}
-                    aria-sort={
-                      sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined
-                    }
-                  >
-                    <Tooltip
-                      label={meta?.help}
-                      disabled={!meta?.help}
-                      events={{ hover: true, focus: true, touch: true }}
-                      multiline
-                      w={240}
+    <div className={classes.frame} data-more={hasMore || undefined}>
+      <div ref={scroll} className={classes.scroll}>
+        <Table
+          className={`${classes.table} ${classes.flights}`}
+          verticalSpacing="xs"
+          stickyHeader
+          highlightOnHover={Boolean(flights)}
+          aria-busy={isUpdating || flights === undefined}
+        >
+          <Table.Thead>
+            {table.getHeaderGroups().map((group) => (
+              <Table.Tr key={group.id}>
+                {group.headers.map((header) => {
+                  const { meta } = header.column.columnDef
+                  const sorted = header.column.getIsSorted()
+                  const Icon =
+                    sorted === 'asc'
+                      ? IconArrowUp
+                      : sorted === 'desc'
+                        ? IconArrowDown
+                        : IconArrowsSort
+                  return (
+                    <Table.Th
+                      key={header.id}
+                      visibleFrom={meta?.wideOnly ? 'sm' : undefined}
+                      ta={meta?.numeric ? 'right' : undefined}
+                      aria-sort={
+                        sorted === 'asc'
+                          ? 'ascending'
+                          : sorted === 'desc'
+                            ? 'descending'
+                            : undefined
+                      }
                     >
-                      <UnstyledButton
-                        fz="sm"
-                        className={classes.sortButton}
-                        onClick={header.column.getToggleSortingHandler()}
+                      <Tooltip
+                        label={meta?.help}
+                        disabled={!meta?.help}
+                        events={{ hover: true, focus: true, touch: true }}
+                        multiline
+                        w={240}
                       >
-                        {flexRender(header.column.columnDef.header, header.getContext())}
-                        <Icon
-                          size={14}
-                          aria-hidden
-                          className={classes.sortIcon}
-                          data-inactive={!sorted || undefined}
-                        />
-                      </UnstyledButton>
-                    </Tooltip>
-                  </Table.Th>
-                )
-              })}
-            </Table.Tr>
-          ))}
-        </Table.Thead>
-        <Table.Tbody className={isUpdating ? classes.updating : undefined}>
-          {flights === undefined &&
-            Array.from({ length: SKELETON_ROWS }, (_, row) => (
-              <Table.Tr key={row}>
-                {columns.map((column, cell) => (
-                  <Table.Td key={cell} visibleFrom={column.meta?.wideOnly ? 'sm' : undefined}>
-                    <Skeleton height={20} />
-                  </Table.Td>
-                ))}
+                        <UnstyledButton
+                          fz="sm"
+                          className={classes.sortButton}
+                          onClick={header.column.getToggleSortingHandler()}
+                        >
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                          <Icon
+                            size={14}
+                            aria-hidden
+                            className={classes.sortIcon}
+                            data-inactive={!sorted || undefined}
+                          />
+                        </UnstyledButton>
+                      </Tooltip>
+                    </Table.Th>
+                  )
+                })}
               </Table.Tr>
             ))}
-          {table.getRowModel().rows.map((row) => (
-            <Table.Tr key={row.id}>
-              {row.getVisibleCells().map((cell) => {
-                const { meta } = cell.column.columnDef
-                return (
-                  <Table.Td
-                    key={cell.id}
-                    ta={meta?.numeric ? 'right' : undefined}
-                    visibleFrom={meta?.wideOnly ? 'sm' : undefined}
-                    {...(meta?.isLoadFactor && {
-                      className: loadFactorClasses.cell,
-                      'data-level': loadFactorLevel(row.original.load_factor, thresholds),
-                    })}
-                  >
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </Table.Td>
-                )
-              })}
-            </Table.Tr>
-          ))}
-        </Table.Tbody>
-      </Table>
+          </Table.Thead>
+          <Table.Tbody className={isUpdating ? classes.updating : undefined}>
+            {flights === undefined &&
+              Array.from({ length: SKELETON_ROWS }, (_, row) => (
+                <Table.Tr key={row}>
+                  {columns.map((column, cell) => (
+                    <Table.Td key={cell} visibleFrom={column.meta?.wideOnly ? 'sm' : undefined}>
+                      <Skeleton height={20} />
+                    </Table.Td>
+                  ))}
+                </Table.Tr>
+              ))}
+            {table.getRowModel().rows.map((row) => (
+              <Table.Tr key={row.id}>
+                {row.getVisibleCells().map((cell) => {
+                  const { meta } = cell.column.columnDef
+                  return (
+                    <Table.Td
+                      key={cell.id}
+                      ta={meta?.numeric ? 'right' : undefined}
+                      visibleFrom={meta?.wideOnly ? 'sm' : undefined}
+                      {...(meta?.isLoadFactor && {
+                        className: loadFactorClasses.cell,
+                        'data-level': loadFactorLevel(row.original.load_factor, thresholds),
+                      })}
+                    >
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </Table.Td>
+                  )
+                })}
+              </Table.Tr>
+            ))}
+          </Table.Tbody>
+        </Table>
+      </div>
     </div>
   )
 }

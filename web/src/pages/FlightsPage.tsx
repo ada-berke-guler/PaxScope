@@ -25,6 +25,7 @@ import { useThresholds } from '../hooks/useThresholds'
 import { csvExportUrl } from '../utils/csvExport'
 import { formatNumber } from '../utils/format'
 import { focusResults, RESULTS_ID } from '../utils/results'
+import classes from './FlightsPage.module.css'
 
 const PAGE_SIZE = 50
 
@@ -63,7 +64,7 @@ export function FlightsPage() {
         : `${formatNumber(data.total)} ${data.total === 1 ? 'flight' : 'flights'} found, page ${page} of ${pageCount}`
 
   return (
-    <Stack>
+    <div className={classes.page}>
       <FlightFilters
         meta={meta}
         filters={filters}
@@ -77,11 +78,21 @@ export function FlightsPage() {
         hasError={summary.isError}
       />
       <VisuallyHidden role="status">{announcement}</VisuallyHidden>
-      <Stack component="section" id={RESULTS_ID} tabIndex={-1} aria-label="Results">
-        <Group justify="space-between" mt="xs">
+      <section id={RESULTS_ID} tabIndex={-1} aria-label="Results" className={classes.results}>
+        <div className={classes.toolbar}>
           <Title order={2} size="h4">
             Flights
           </Title>
+          {!flights.error && (
+            <div className={classes.legend}>
+              <LoadFactorLegend thresholds={thresholds} onChange={setThresholds} />
+            </div>
+          )}
+          {!flights.error && data?.total !== 0 && (
+            <Text size="sm" c="dimmed" className={classes.hint}>
+              Select a flight number to compare it.
+            </Text>
+          )}
           {/* A plain link: the browser streams the file to disk, however large it is. */}
           {data && data.total > 0 && !flights.error && (
             <Button
@@ -89,12 +100,13 @@ export function FlightsPage() {
               href={csvExportUrl(filters, sort)}
               variant="default"
               size="xs"
+              className={classes.export}
               leftSection={<IconDownload size={14} />}
             >
               Export CSV
             </Button>
           )}
-        </Group>
+        </div>
         {flights.error ? (
           <Alert color="red" icon={<IconAlertTriangle />} title="Could not load the flights">
             <Stack align="flex-start" gap="sm">
@@ -117,15 +129,7 @@ export function FlightsPage() {
           </Alert>
         ) : (
           <>
-            <Group justify="space-between">
-              <LoadFactorLegend thresholds={thresholds} onChange={setThresholds} />
-              {data?.total !== 0 && (
-                <Text size="sm" c="dimmed">
-                  Select a flight number to compare the flight with similar ones.
-                </Text>
-              )}
-            </Group>
-            <Paper withBorder radius="md">
+            <Paper withBorder radius="md" className={classes.table}>
               {data?.total === 0 ? (
                 <NoResults
                   filters={filters}
@@ -172,13 +176,13 @@ export function FlightsPage() {
             )}
           </>
         )}
-      </Stack>
+      </section>
       <SimilarFlightsDrawer
         flightId={flight}
         onClose={() => setFlight(undefined)}
         thresholds={thresholds}
         aircraftNames={aircraftNames}
       />
-    </Stack>
+    </div>
   )
 }

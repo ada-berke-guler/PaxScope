@@ -61,7 +61,7 @@ Hanken Grotesk at all sizes, served from the app itself. The title is an h1, Fil
 
 ## Layout
 
-One centered column (Mantine container `xl`, 1288px of content) with 16px gaps, in this order: filters, summary, Flights heading with export, legend, table, paging. The header band spans the full width. Filters use two rows from 1200px, four rows below that and 1 column on phones. The table shows 12 columns from 768px and scrolls sideways where 960px do not fit. Phones get 4 columns (flight with route, date, total, load factor) and never scroll sideways.
+One centered column (Mantine container `xl`, 1288px of content) with 16px gaps, in this order: filters, summary, Flights heading with export, legend, table, paging. The header band spans the full width. From 992px wide and 600px high the page fills the window and only the table scrolls, with rows of 33px. Its lower edge fades while there are more rows below. Smaller screens scroll the page. Date, ± days, departure, arrival and flight number are always visible, the other filters are behind "More filters", which starts open when a link uses one of them. Phones hide all filters behind one button. The table shows 12 columns from 768px and scrolls sideways where 960px do not fit. Phones get 4 columns (flight with route, date, total, load factor) and never scroll sideways.
 
 ## Elevation & Depth
 
@@ -74,8 +74,8 @@ Panels use the Mantine `md` radius, controls the default radius, legend swatches
 ## Components
 
 - **Logo:** three rising columns and a plane that climbs above them with a clear gap. Petrol on white in the header, white on cyan 9 as the favicon.
-- **Filter panel:** bordered panel with 7 fields and 2 range sliders. Reset is in the heading row and only there when something is set. Sliders at "Any" are gray. On phones it starts closed, and its button names the active filters. Sliders search on release, the flight number 400 ms after typing.
-- **Summary strip:** one panel with four cells, divided by thin lines. Muted label, big figure, muted note. Old values fade to 55% while new ones load.
+- **Filter panel:** bordered panel with 7 fields and 2 range sliders. Reset is next to "More filters" and only there when something is set. Sliders at "Any" are gray. On phones it starts closed, and its button names the active filters. Sliders search on release, the flight number 400 ms after typing.
+- **Summary strip:** one panel with four cells, divided by thin lines. Muted label, big figure, muted note. In the fixed layout the figure (24px) stands to the right of label and note. Old values fade to 55% while new ones load.
 - **Flight table:** sort button in every header, sticky header, row hover, numbers aligned right, load factor cell tinted by level. The aircraft name stands next to its code from 1200px, below that it is a tooltip. The flight number, with a small chart icon, opens the similar flights. Its whole cell is the target.
 - **No results:** replaces the table. Names the likely reason and the active filters, offers ± 7 days where that can help, and a reset.
 - **Load factor mark:** 9px triangle, up for high and down for low, none for normal.

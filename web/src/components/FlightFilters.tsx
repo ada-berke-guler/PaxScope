@@ -6,11 +6,13 @@ import {
   Text,
   Title,
   UnstyledButton,
+  VisuallyHidden,
   type ComboboxItem,
   type OptionsFilter,
 } from '@mantine/core'
 import { DatePickerInput } from '@mantine/dates'
-import { IconChevronDown, IconFilterOff } from '@tabler/icons-react'
+import { IconAdjustments, IconChevronDown, IconFilterOff } from '@tabler/icons-react'
+import { useMediaQuery } from '@mantine/hooks'
 import { useRef, useState } from 'react'
 import type { FlightFilters as Filters, Meta } from '../api/client'
 import { filterSummary } from '../utils/filterSummary'
@@ -54,6 +56,18 @@ function withCurrent(options: ComboboxItem[], value: string | null | undefined):
 const without = (options: ComboboxItem[], taken: string | null | undefined) =>
   options.map((o) => (o.value === taken ? { ...o, disabled: true } : o))
 
+/** The filters behind "More filters" */
+const moreFilters = ({
+  carrier,
+  aircraft,
+  min_total,
+  max_total,
+  min_lf,
+  max_lf,
+}: Filters): Filters => ({ carrier, aircraft, min_total, max_total, min_lf, max_lf })
+
+const shortDate = (iso: string) => formatDate(iso).slice(5, 11)
+
 // The slider works in percent, the API and the URL in 0 to 1.
 const toPercent = (ratio: number | null | undefined) =>
   ratio == null ? undefined : Math.round(ratio * 100)
@@ -76,8 +90,12 @@ export function FlightFilters({ meta, filters, onChange, canReset, onReset }: Pr
   const maxSeats = Math.max(...(meta?.aircraft ?? []).map((a) => a.seats), 250)
   const maxTotal = Math.ceil((maxSeats * 1.1) / 10) * 10
 
-  // Only matters on a phone. On wider screens the panel is always visible.
+  // A phone hides all filters behind one button, wider screens only the ones used less often.
+  const isPhone = useMediaQuery('(max-width: 47.99em)', false, { getInitialValueInEffect: false })
   const [opened, setOpened] = useState(false)
+  // A link with one of these filters must not hide why the list is short.
+  const hiddenCount = filterSummary(moreFilters(filters)).length
+  const [moreOpened, setMoreOpened] = useState(hiddenCount > 0)
   const active = filterSummary(filters)
   const panel = useRef<HTMLDivElement>(null)
 
@@ -100,53 +118,56 @@ export function FlightFilters({ meta, filters, onChange, canReset, onReset }: Pr
     nothingFoundMessage: 'No match',
   })
 
+  const resetButton = canReset && (
+    <Button
+      variant="subtle"
+      className={classes.reset}
+      leftSection={<IconFilterOff size={16} />}
+      onClick={() => {
+        onReset()
+        // The button disappears, so the keyboard focus needs a new place.
+        panel.current?.focus({ preventScroll: true })
+      }}
+    >
+      Reset
+    </Button>
+  )
+
   return (
     <Paper
       ref={panel}
       withBorder
       radius="md"
-      p="md"
       component="section"
       aria-label="Filters"
       tabIndex={-1}
+      className={classes.filters}
     >
-      <div className={classes.header}>
-        <Title order={2} size="h4" visibleFrom="sm">
-          Filters
-        </Title>
-        <UnstyledButton
-          className={classes.toggle}
-          aria-expanded={opened}
-          aria-controls="filter-panel"
-          onClick={() => setOpened(!opened)}
-        >
-          <span className={classes.summary}>
-            <Text component="span" display="block" fw={600}>
-              Filters{active.length > 0 && ` (${active.length})`}
-            </Text>
-            <Text component="span" display="block" size="sm" c="dimmed">
-              {active.join(', ') || 'Showing all flights'}
-            </Text>
-          </span>
-          <IconChevronDown size={18} aria-hidden className={classes.chevron} />
-        </UnstyledButton>
-        {canReset && (
-          <Button
-            variant="subtle"
-            size="compact-sm"
-            className={classes.reset}
-            leftSection={<IconFilterOff size={16} />}
-            onClick={() => {
-              onReset()
-              // The button disappears, so the keyboard focus needs a new place.
-              panel.current?.focus({ preventScroll: true })
-            }}
+      <VisuallyHidden>
+        <Title order={2}>Filters</Title>
+      </VisuallyHidden>
+      {isPhone && (
+        <div className={classes.header}>
+          <UnstyledButton
+            className={classes.toggle}
+            aria-expanded={opened}
+            aria-controls="filter-panel"
+            onClick={() => setOpened(!opened)}
           >
-            Reset
-          </Button>
-        )}
-      </div>
-      <div id="filter-panel" className={classes.panel} data-open={opened || undefined}>
+            <span className={classes.summary}>
+              <Text component="span" display="block" fw={600}>
+                Filters{active.length > 0 && ` (${active.length})`}
+              </Text>
+              <Text component="span" display="block" size="sm" c="dimmed">
+                {active.join(', ') || 'Showing all flights'}
+              </Text>
+            </span>
+            <IconChevronDown size={18} aria-hidden className={classes.chevron} />
+          </UnstyledButton>
+          {resetButton}
+        </div>
+      )}
+      <div id="filter-panel" className={classes.panel} hidden={isPhone && !opened}>
         <DatePickerInput
           label="Date"
           placeholder="Any"
@@ -159,13 +180,16 @@ export function FlightFilters({ meta, filters, onChange, canReset, onReset }: Pr
           defaultDate={date ?? max ?? undefined}
         />
         <NumberInput
-          label="± days"
-          description={
-            date && windowDays > 0
-              ? `${formatDate(addDays(date, -windowDays))} to ${formatDate(addDays(date, windowDays))}`
-              : undefined
+          label={
+            <>
+              ± days
+              {date && windowDays > 0 && (
+                <span className={classes.range}>
+                  {shortDate(addDays(date, -windowDays))} to {shortDate(addDays(date, windowDays))}
+                </span>
+              )}
+            </>
           }
-          inputWrapperOrder={['label', 'input', 'description']}
           disabled={!date}
           min={0}
           max={MAX_WINDOW_DAYS}
@@ -183,19 +207,28 @@ export function FlightFilters({ meta, filters, onChange, canReset, onReset }: Pr
           {...select('arr', 'Arrival', without(airports, filters.dep))}
           filter={airportSearch}
         />
-        <div className={classes.narrow}>
+        <FlightNoInput
+          value={filters.flight_no ?? undefined}
+          onChange={(flight_no) => onChange({ flight_no })}
+        />
+        {!isPhone && (
+          <div className={classes.actions}>
+            <Button
+              variant="default"
+              leftSection={<IconAdjustments size={16} />}
+              aria-expanded={moreOpened}
+              aria-controls="more-filters"
+              onClick={() => setMoreOpened(!moreOpened)}
+            >
+              {moreOpened ? 'Fewer' : 'More'} filters{hiddenCount > 0 && ` (${hiddenCount})`}
+            </Button>
+            {resetButton}
+          </div>
+        )}
+        <div id="more-filters" className={classes.more} hidden={!isPhone && !moreOpened}>
           <Select {...select('carrier', 'Carrier', carriers)} />
-        </div>
-        <div className={classes.narrow}>
-          <FlightNoInput
-            value={filters.flight_no ?? undefined}
-            onChange={(flight_no) => onChange({ flight_no })}
-          />
-        </div>
-        <div className={classes.narrow}>
           <Select {...select('aircraft', 'Aircraft', aircraft)} />
-        </div>
-        <div className={classes.range}>
+
           <RangeFilter
             label="Total passengers"
             max={maxTotal}
@@ -205,8 +238,7 @@ export function FlightFilters({ meta, filters, onChange, canReset, onReset }: Pr
             format={String}
             onChange={(min_total, max_total) => onChange({ min_total, max_total })}
           />
-        </div>
-        <div className={classes.range}>
+
           <RangeFilter
             label="Load factor"
             max={100}

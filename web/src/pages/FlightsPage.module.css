@@ -1,0 +1,59 @@
+.page,
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+}
+
+.hint {
+  width: 100%;
+}
+
+.export {
+  margin-left: auto;
+}
+
+/* On small screens the legend needs its own line, so Export goes next to the heading. */
+@media (max-width: 61.99em) {
+  .legend {
+    order: 1;
+    width: 100%;
+  }
+
+  .hint {
+    order: 2;
+  }
+}
+
+@media (min-width: 62em) {
+  .hint {
+    width: auto;
+  }
+}
+
+@media (min-width: 62em) and (min-height: 37.5em) {
+  .page,
+  .results {
+    flex: 1;
+    gap: 10px;
+    min-height: 0;
+  }
+
+  /* With "More filters" open in a low window the page scrolls a little instead of losing the table. */
+  .results {
+    min-height: 260px;
+  }
+
+  .table {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+}

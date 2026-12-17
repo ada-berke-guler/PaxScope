@@ -13,7 +13,57 @@
   color: #c3dde2;
 }
 
+/* On a desktop the page fills the window and only the table scrolls, so the filters and the paging
+   stay in view. Phones, tablets and very low windows have no room for that and scroll as usual.
+   FlightFilters, FlightTable, SummaryCards and FlightsPage use the same condition. */
+.app {
+  min-height: 100dvh;
+}
+
+.main {
+  width: 100%;
+  padding-block: 20px;
+}
+
+@media (min-width: 62em) and (min-height: 37.5em) {
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    padding-block: 12px;
+  }
+
+  .header {
+    padding-block: 8px;
+  }
+
+  .name {
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+  }
+
+  .name h1 {
+    font-size: 22px;
+  }
+
+  .header .mark {
+    width: 32px;
+    height: 32px;
+  }
+}
+
 .mark {
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
 }
 

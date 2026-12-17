@@ -42,17 +42,17 @@ export function SummaryCards({ summary, isUpdating, hasError }: Props) {
     >
       {CARDS.map(({ label, note, value }) => (
         <div key={label} className={classes.cell}>
-          <Text size="sm" c="dimmed">
+          <Text size="sm" c="dimmed" className={classes.label}>
             {label}
           </Text>
           {summary || hasError ? (
-            <Text fz={{ base: 22, sm: 28 }} fw={600} lh={1.3} opacity={isUpdating ? 0.55 : 1}>
+            <Text className={classes.value} opacity={isUpdating ? 0.55 : 1}>
               {summary && !hasError ? value(summary) : '–'}
             </Text>
           ) : (
-            <Skeleton height={28} width="60%" my={4} />
+            <Skeleton height={28} width="60%" my={4} className={classes.value} />
           )}
-          <Text size="xs" c="dimmed">
+          <Text size="xs" c="dimmed" className={classes.note}>
             {note}
           </Text>
         </div>

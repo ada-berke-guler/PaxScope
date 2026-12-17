@@ -12,14 +12,14 @@ export function App() {
   const { min, max } = meta?.date_range ?? {}
 
   return (
-    <>
+    <div className={classes.app}>
       <SkipLink />
       <header className={classes.header}>
         <Container size="xl">
           <Group justify="space-between">
             <Group gap="sm" wrap="nowrap">
               <Mark />
-              <div>
+              <div className={classes.name}>
                 <Title order={1} size="h2" lh={1.2}>
                   PaxScope
                 </Title>
@@ -46,17 +46,17 @@ export function App() {
           </Group>
         </Container>
       </header>
-      <Container size="xl" py="lg" component="main">
+      <Container size="xl" component="main" className={classes.main}>
         <FlightsPage />
       </Container>
-    </>
+    </div>
   )
 }
 
 /** The favicon, so the tab and the page show the same sign. */
 function Mark() {
   return (
-    <svg className={classes.mark} viewBox="0 0 32 32" width={40} height={40} aria-hidden>
+    <svg className={classes.mark} viewBox="0 0 32 32" aria-hidden>
       <rect width="32" height="32" rx="7" className={classes.markTile} />
       <g className={classes.markShapes}>
         <rect x="6" y="23" width="4" height="4" rx="1" />

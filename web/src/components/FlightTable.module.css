@@ -31,6 +31,38 @@
   }
 }
 
+@media (min-width: 62em) and (min-height: 37.5em) {
+  .frame {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .frame[data-more]::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 40px;
+    border-radius: 0 0 calc(var(--mantine-radius-md) - 1px) calc(var(--mantine-radius-md) - 1px);
+    background: linear-gradient(transparent, var(--mantine-color-body));
+    pointer-events: none;
+  }
+
+  .scroll {
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: thin;
+    /* Keeps a focused row out from under the sticky header. */
+    scroll-padding-top: 40px;
+  }
+
+  .flights th,
+  .flights td {
+    padding-block: 5px;
+  }
+}
+
 /* The border of a collapsed table does not move with a sticky header. */
 .flights thead th {
   box-shadow: inset 0 -1px 0 var(--mantine-color-default-border);

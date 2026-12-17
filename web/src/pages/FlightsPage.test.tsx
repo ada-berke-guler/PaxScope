@@ -182,7 +182,23 @@ describe('similar flights', () => {
   })
 })
 
-it('names the active filters on the button that opens the panel', async () => {
+it('opens the other filters at once when a link uses one of them', async () => {
+  const user = open('?dep=DUS&carrier=AR7')
+  const button = screen.getByRole('button', { name: 'Fewer filters (1)' })
+  expect(screen.getByRole('combobox', { name: 'Aircraft' })).toBeTruthy()
+  await user.click(button)
+  expect(button.textContent).toBe('More filters (1)')
+  expect(screen.queryByRole('combobox', { name: 'Aircraft' })).toBeNull()
+  // Looking up one flight is a main use, so this one is never hidden.
+  expect(screen.getByRole('textbox', { name: 'Flight number' })).toBeTruthy()
+})
+
+it('names the active filters on the button that opens the panel on a phone', async () => {
+  const { matchMedia } = window
+  vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+    ...matchMedia(query),
+    matches: query === '(max-width: 47.99em)',
+  }))
   const user = open('?dep=DUS&max_lf=0.6')
   const button = screen.getByRole('button', { name: /^Filters \(2\)/ })
   expect(button.textContent).toContain('from DUS, load factor up to 60%')
