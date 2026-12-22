@@ -1,0 +1,74 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 348.55173801164472,
+            "y": 541.30361591751739
+          },
+          "nodeIndex": "passenger_mix",
+          "nodeLineageTag": "950a5b75-3c55-5c41-affb-8c9ed74250d4",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 163.28946920075219,
+            "y": -50
+          },
+          "nodeIndex": "traffic",
+          "nodeLineageTag": "f2e0cb68-46df-5b52-8dbe-36a143a5513d",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 306.3844858943379
+          },
+          "nodeIndex": "date",
+          "nodeLineageTag": "19c8fcde-bc7a-59c8-9ee9-9bdd95c1a87b",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 450.05998063598076,
+            "y": 233.3564354029395
+          },
+          "nodeIndex": "route",
+          "nodeLineageTag": "a7f09321-ab18-5327-8d94-a077ba2faa04",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

@@ -1,0 +1,74 @@
+/// Whole years with data, one row per day.
+table date
+	lineageTag: 19c8fcde-bc7a-59c8-9ee9-9bdd95c1a87b
+	dataCategory: Time
+
+	column date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: 91a4982c-0095-5435-aea0-3ad280561713
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 283f289d-5c06-5e2a-9d0e-1ddf8e9633d4
+		summarizeBy: none
+		sourceColumn: year
+
+	column quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 8d593ffc-6cfd-5363-a07e-b07e0ef3d36d
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column month
+		dataType: int64
+		formatString: 0
+		lineageTag: 53eef4b4-aabc-5133-8258-901396ddf992
+		summarizeBy: none
+		sourceColumn: month
+
+	column month_short
+		dataType: string
+		lineageTag: 38ea1aea-6c87-596e-8629-818d2560ff15
+		summarizeBy: none
+		sourceColumn: month_short
+		sortByColumn: month
+
+	column weekday
+		dataType: int64
+		formatString: 0
+		lineageTag: b36828ca-2a36-5048-9655-2b1fdc4bd935
+		summarizeBy: none
+		sourceColumn: weekday
+
+	column weekday_name
+		dataType: string
+		lineageTag: cd840a61-f1ea-57a1-9bfb-302a4e6eb950
+		summarizeBy: none
+		sourceColumn: weekday_name
+		sortByColumn: weekday
+
+	column is_school_holiday
+		dataType: boolean
+		lineageTag: 27bb815f-e734-5dd1-b08c-d09c27668b24
+		summarizeBy: none
+		sourceColumn: is_school_holiday
+
+	partition date = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema = "bi", Item = "date"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table
+

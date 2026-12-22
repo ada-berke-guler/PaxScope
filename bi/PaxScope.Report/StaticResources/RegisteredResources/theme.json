@@ -1,0 +1,67 @@
+{
+  "name": "PaxScope",
+  "dataColors": [
+    "#0B7285",
+    "#1971C2",
+    "#C2255C",
+    "#868E96",
+    "#66A9C9",
+    "#94A1A5"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1F2B30",
+  "tableAccent": "#0B7285",
+  "maximum": "#1971C2",
+  "center": "#F1F3F5",
+  "minimum": "#C2255C",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 12,
+      "color": "#1F2B30"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#3D4D53"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 24,
+      "color": "#0A4753"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#D3DADC"
+              }
+            },
+            "radius": 8
+          }
+        ],
+        "visualHeader": [
+          {
+            "show": false
+          }
+        ]
+      }
+    }
+  }
+}

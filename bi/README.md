@@ -1,8 +1,34 @@
 # Power BI report
 
-> **Status:** the data model and measures below are ready. The report file follows in v1.1.
-
 Load factor, seasonality and source markets for the routes between Antalya and Germany, the Netherlands and Belgium, 2022 to 2024.
+
+![Overview page](../docs/images/bi-overview.png)
+
+| Page | Question it answers |
+|---|---|
+| Overview | How big is the traffic, and how does it compare with last year? |
+| [Route performance](../docs/images/bi-routes.png) | Which routes are full, and which have empty seats? |
+| [Seasonality](../docs/images/bi-seasonality.png) | Which months are busy, and which are full? |
+| [Source markets](../docs/images/bi-markets.png) | Which countries and cities do passengers come from? |
+| [Route detail](../docs/images/bi-detail.png) | One route, month by month. Right-click a route on Route performance > Drill through. |
+
+## Open it
+
+You need Power BI Desktop (Windows, free) and the database from the [main README](../README.md).
+
+1. Open `PaxScope.pbip`.
+2. If your database is not at `localhost:5434`, change `Server` under Transform data > Edit parameters. `.env.example` uses port 5432.
+3. Press Refresh. When asked, choose **Database** and enter `POSTGRES_USER` and `POSTGRES_PASSWORD` from your `.env`. Accept the unencrypted connection, the database is on your own computer.
+
+The repository holds no data and no password: Power BI keeps both on your computer.
+
+## Files
+
+The report is a Power BI project (`.pbip`), so Git shows changes line by line, unlike a binary `.pbix`.
+
+- `PaxScope.SemanticModel/`: tables, relationships and measures (TMDL)
+- `PaxScope.Report/`: pages, visuals and theme (PBIR)
+- `check.dax`: query that returns the table under Measures
 
 ## Data model
 
@@ -17,7 +43,7 @@ Passengers, seats, flights and load factor are **real**. Only the child and infa
 
 ## Measures
 
-All measures are in [measures.dax](measures.dax), with a query that returns this table:
+The measures are in [traffic.tmdl](PaxScope.SemanticModel/definition/tables/traffic.tmdl) and [passenger_mix.tmdl](PaxScope.SemanticModel/definition/tables/passenger_mix.tmdl). [check.dax](check.dax) returns this table:
 
 | Year | Passengers | Seats | Flights | Load factor | Seat gap | Passengers YoY | Load factor YoY | Child + infant share |
 |---|---|---|---|---|---|---|---|---|
@@ -26,7 +52,3 @@ All measures are in [measures.dax](measures.dax), with a query that returns this
 | 2024 | 9,211,261 | 10,311,653 | 53,822 | 89.3% | 1,100,392 | +3.6% | +2.8 pp | 14.0% |
 
 **Load factor differs slightly from the web app.** The monthly data has one passenger total that cannot be split, so infants are included here. The web app works per flight and leaves them out, because they have no seat.
-
-## Refresh the data
-
-Load the database as described in the [main README](../README.md), then use Refresh in Power BI Desktop. If your database is not at the address saved in the report, change it under Transform data > Data source settings. The file contains the data but no password.

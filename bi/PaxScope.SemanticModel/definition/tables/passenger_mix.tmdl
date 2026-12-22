@@ -1,0 +1,88 @@
+/// Synthetic: generated flights, summed per route and day.
+table passenger_mix
+	lineageTag: 950a5b75-3c55-5c41-affb-8c9ed74250d4
+
+	/// Children and infants / all passengers. From the synthetic flights, not observed data.
+	measure 'Child + Infant Share %' =
+			DIVIDE (
+			    SUM ( passenger_mix[child] ) + SUM ( passenger_mix[infant] ),
+			    SUM ( passenger_mix[passengers] )
+			)
+		formatString: 0.0%
+		lineageTag: e026c5b1-eac6-5934-b0d4-0e414c6b1280
+
+	column route_key
+		dataType: string
+		isHidden
+		lineageTag: b49709ec-6c0b-53ab-9611-430a2ab20b1f
+		summarizeBy: none
+		sourceColumn: route_key
+
+	column date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: a99d368a-95dc-501e-801a-92818194b0b8
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column male
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 831ca7a3-cf6a-5bec-9ff5-f714dde3719f
+		summarizeBy: none
+		sourceColumn: male
+
+	column female
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1608480e-b218-5210-81dc-61d931324bad
+		summarizeBy: none
+		sourceColumn: female
+
+	column child
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 09572961-f6fc-5756-88fd-dbeaabfadb8d
+		summarizeBy: none
+		sourceColumn: child
+
+	column infant
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: eba14fcc-af6f-5f23-8653-83a359623a02
+		summarizeBy: none
+		sourceColumn: infant
+
+	column passengers
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 403d0203-e60f-50e2-95af-86c4a7fc5cc5
+		summarizeBy: none
+		sourceColumn: passengers
+
+	column is_synthetic
+		dataType: boolean
+		isHidden
+		lineageTag: 01df0d6a-74df-5899-8f2a-9f388df5aa19
+		summarizeBy: none
+		sourceColumn: is_synthetic
+
+	partition passenger_mix = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema = "bi", Item = "passenger_mix"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table
+

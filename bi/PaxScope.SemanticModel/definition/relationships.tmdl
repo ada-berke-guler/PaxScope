@@ -1,0 +1,16 @@
+relationship a576e9df-652c-539d-8efe-f41aeadcdc69
+	fromColumn: traffic.date
+	toColumn: date.date
+
+relationship 2599b053-7492-568a-aaa3-1820c26a5362
+	fromColumn: traffic.route_key
+	toColumn: route.route_key
+
+relationship a2e8118b-89a0-5bc4-abc3-442d7b56cd72
+	fromColumn: passenger_mix.date
+	toColumn: date.date
+
+relationship f03f3820-387e-5579-97ce-98cdaed292b6
+	fromColumn: passenger_mix.route_key
+	toColumn: route.route_key
+

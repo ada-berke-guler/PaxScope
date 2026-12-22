@@ -1,0 +1,65 @@
+/// One row per direction of a route. The market is the end outside Turkey.
+table route
+	lineageTag: a7f09321-ab18-5327-8d94-a077ba2faa04
+
+	/// Title of the Route detail page: the selected route and year
+	measure 'Selected Route' =
+			SELECTEDVALUE ( route[route_key], "All routes" )
+			    & ", "
+			    & SELECTEDVALUE ( 'date'[year], MIN ( 'date'[year] ) & " to " & MAX ( 'date'[year] ) )
+		lineageTag: 5b0c8a4e-6f0e-4a55-9a0e-3f3f0a7f2c11
+
+	column route_key
+		dataType: string
+		isKey
+		lineageTag: 9e528743-1227-595b-92aa-c1fa1c37aa66
+		summarizeBy: none
+		sourceColumn: route_key
+
+	column departure
+		dataType: string
+		lineageTag: cf469633-d67c-5fb2-a90e-c43b0c8bfe7f
+		summarizeBy: none
+		sourceColumn: departure
+
+	column arrival
+		dataType: string
+		lineageTag: baffedd4-e42a-5bf8-bbb7-7ee41f0d9fab
+		summarizeBy: none
+		sourceColumn: arrival
+
+	column direction
+		dataType: string
+		lineageTag: 53034843-01f3-52a8-a4e9-749c44d8c04c
+		summarizeBy: none
+		sourceColumn: direction
+
+	column market_airport
+		dataType: string
+		lineageTag: 44681c65-355d-5042-b25b-f7aad1233962
+		summarizeBy: none
+		sourceColumn: market_airport
+
+	column market_city
+		dataType: string
+		lineageTag: 6ff13ee3-a6c6-5aee-8db1-2cdf542be463
+		summarizeBy: none
+		sourceColumn: market_city
+
+	column market_country
+		dataType: string
+		lineageTag: d8168089-6d32-5094-9207-abce91913681
+		summarizeBy: none
+		sourceColumn: market_country
+
+	partition route = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema = "bi", Item = "route"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "PaxScope"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "dbd59ce7-4269-5029-86d2-63b3862761d0"
+  }
+}

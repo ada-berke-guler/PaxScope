@@ -1,0 +1,115 @@
+/// Real: Eurostat, per route and month. The date is the first day of the month.
+table traffic
+	lineageTag: f2e0cb68-46df-5b52-8dbe-36a143a5513d
+
+	/// Passengers on board, including infants (Eurostat)
+	measure 'Total Passengers' = SUM ( traffic[passengers] )
+		formatString: #,0
+		lineageTag: d82ec8d6-16a2-58ad-858d-4c5c6ccd5a76
+
+	/// Seats on the flights operated (Eurostat)
+	measure 'Total Seats' = SUM ( traffic[seats] )
+		formatString: #,0
+		lineageTag: f237ce42-5da6-5bbb-8b83-579019bcb233
+
+	/// Flights operated (Eurostat)
+	measure 'Total Flights' = SUM ( traffic[flights] )
+		formatString: #,0
+		lineageTag: 93abf888-740d-50be-96f3-0bf148b9b329
+
+	/// Passengers / seats. Rows without a seat count are left out of both sides.
+	measure 'Load Factor %' =
+			DIVIDE (
+			    CALCULATE ( SUM ( traffic[passengers] ), NOT ISBLANK ( traffic[seats] ) ),
+			    SUM ( traffic[seats] )
+			)
+		formatString: 0.0%
+		lineageTag: b634f20f-9a4a-57b5-b1f9-18c2c52fb9b0
+
+	/// Empty seats: seats minus passengers, from rows that have a seat count
+	measure 'Seat Gap' =
+			SUM ( traffic[seats] )
+			    - CALCULATE ( SUM ( traffic[passengers] ), NOT ISBLANK ( traffic[seats] ) )
+		formatString: #,0
+		lineageTag: 9b89a6b2-6019-59ac-b3b0-8633e432eb76
+
+	/// Change from the same period one year earlier. Blank when the selection includes the
+	/// first year of data, because part of it would be compared with nothing.
+	measure 'Passengers YoY %' =
+			VAR FirstDataDate = CALCULATE ( MIN ( traffic[date] ), REMOVEFILTERS () )
+			VAR LastYear = CALCULATE ( [Total Passengers], SAMEPERIODLASTYEAR ( 'date'[date] ) )
+			RETURN
+			    IF (
+			        MIN ( 'date'[date] ) >= EDATE ( FirstDataDate, 12 )
+			            && NOT ISBLANK ( [Total Passengers] ),
+			        DIVIDE ( [Total Passengers] - LastYear, LastYear )
+			    )
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: be8a6d4d-fca3-5632-b298-c7f1a8ed69b7
+
+	/// Change in load factor from one year earlier, in percentage points: 80% to 84% is +4
+	measure 'Load Factor YoY (pp)' =
+			VAR FirstDataDate = CALCULATE ( MIN ( traffic[date] ), REMOVEFILTERS () )
+			VAR LastYear = CALCULATE ( [Load Factor %], SAMEPERIODLASTYEAR ( 'date'[date] ) )
+			RETURN
+			    IF (
+			        MIN ( 'date'[date] ) >= EDATE ( FirstDataDate, 12 )
+			            && NOT ISBLANK ( [Load Factor %] )
+			            && NOT ISBLANK ( LastYear ),
+			        ( [Load Factor %] - LastYear ) * 100
+			    )
+		formatString: +0.0;-0.0;0.0
+		lineageTag: f2d7a4f2-6ad9-5c8d-87cb-66e02827bcc3
+
+	column route_key
+		dataType: string
+		isHidden
+		lineageTag: 6441f7f1-0be2-5bac-ba15-44f83f2e91b8
+		summarizeBy: none
+		sourceColumn: route_key
+
+	column date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: fb173e68-c3d2-5ba4-9694-95e6be3ec2d6
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column passengers
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7cd63b69-0442-51d5-8b33-62a1b531da01
+		summarizeBy: none
+		sourceColumn: passengers
+
+	column seats
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b0c0797c-cfdb-5cce-a250-8f80a873f698
+		summarizeBy: none
+		sourceColumn: seats
+
+	column flights
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9079a163-a67f-5231-8daf-801e8ecda11d
+		summarizeBy: none
+		sourceColumn: flights
+
+	partition traffic = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema = "bi", Item = "traffic"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table
+

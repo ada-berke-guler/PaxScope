@@ -1,0 +1,16 @@
+// Checks the measures of the PaxScope report against the table in bi/README.md.
+// Power BI Desktop: paste into the DAX query view and press Run.
+
+EVALUATE
+SUMMARIZECOLUMNS (
+    'date'[year],
+    "Passengers", [Total Passengers],
+    "Seats", [Total Seats],
+    "Flights", [Total Flights],
+    "Load factor", [Load Factor %],
+    "Seat gap", [Seat Gap],
+    "Passengers YoY", [Passengers YoY %],
+    "Load factor YoY (pp)", [Load Factor YoY (pp)],
+    "Child + infant share", [Child + Infant Share %]
+)
+ORDER BY 'date'[year]

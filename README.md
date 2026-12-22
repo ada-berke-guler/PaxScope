@@ -16,7 +16,9 @@ Nothing to install: click a flight number to compare the flight with similar one
 
 - **Data layer:** a Python ETL pulls real monthly route data (Eurostat) and airports (OurAirports) into PostgreSQL, then generates **synthetic flight-level data** whose totals match the official monthly figures exactly.
 - **App layer:** FastAPI + React / TypeScript. Flight-level passenger table, ±7 day date window, single-flight and similar-flight search, sorting, filters and CSV export.
-- **BI layer:** tested reporting views and [DAX measures](bi/README.md) for load factor, seasonality and source markets. The Power BI report itself follows in v1.1.
+- **BI layer:** a [Power BI report](bi/README.md) on load factor, seasonality and source markets, with tested reporting views behind it. It is saved as text files, so every change shows up in Git.
+
+![Power BI report: overview page](docs/images/bi-overview.png)
 
 More in the docs: [architecture and decisions](docs/architecture.md) · [data dictionary](docs/data_dictionary.md) · [data coverage](docs/data_coverage.md)
 
@@ -53,7 +55,7 @@ Python 3.12 · pandas · SQLAlchemy · PostgreSQL 16 · Alembic · FastAPI · Re
 etl/      extractors, transforms, synthetic flight generator, tests
 api/      FastAPI app and tests
 web/      React + TypeScript (Vite)
-bi/       DAX measures, theme and model notes for Power BI
+bi/       Power BI report as a project (pages, data model, measures)
 db/       Alembic migrations
 config/   scope, aircraft, fictional airlines, passenger mix
 docs/     architecture, data dictionary, data coverage
@@ -122,9 +124,10 @@ The MIT license covers the code in this repository only, not the data.
 
 **v1.0:** data pipeline, synthetic flight generator, REST API, web app, tests, CI and live demo.
 
+**v1.1, done so far:** Power BI report.
+
 **Planned for v1.1:**
 
-- [ ] Power BI report (views and measures are ready)
 - [ ] Monthly airport totals from DHMİ, the Turkish airport authority, once the terms of use are clear
 
 ## License

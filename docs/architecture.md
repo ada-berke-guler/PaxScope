@@ -31,7 +31,7 @@ flowchart LR
     F --> V
     F --> A[FastAPI] --> W[React app]
     D --> A
-    V --> P[Power BI report<br/>planned for v1.1]
+    V --> P[Power BI report]
 ```
 
 Every table and column is described in the [data dictionary](data_dictionary.md).

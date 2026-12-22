@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "PaxScope"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "a335da3b-38fc-5a20-a907-159da07b362a"
+  }
+}

@@ -1,0 +1,12 @@
+/// Host and port of the PaxScope database (POSTGRES_PORT in .env)
+expression Server = "localhost:5434" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 9cc306c1-434c-5848-90e6-e5c1f5899ec0
+
+	annotation PBI_ResultType = Text
+
+/// Database name (POSTGRES_DB in .env)
+expression Database = "paxscope" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: cce980c5-0afb-5e43-853c-5d36d7b3b3c5
+
+	annotation PBI_ResultType = Text
+
